@@ -1,0 +1,59 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-forest: #142e26;
+  --color-forest-2: #1c3d33;
+  --color-evergreen: #34785b;
+  --color-evergreen-ink: #1f5f45;
+  --color-evergreen-soft: #e8f2ed;
+  --color-canvas: #f5f5ef;
+  --color-surface: #ffffff;
+  --color-line: #e2e7e1;
+  --color-line-strong: #cfd7ce;
+  --color-ink: #18251f;
+  --color-muted: #66736b;
+  --color-amber: #d9a65b;
+  --color-amber-ink: #7a5113;
+  --color-amber-soft: #fbf3e4;
+  --color-danger: #bb4141;
+  --color-danger-ink: #9b2f2f;
+  --color-danger-soft: #faeded;
+  --color-info: #477aa8;
+  --color-info-ink: #2f5e87;
+  --color-info-soft: #eaf1f7;
+  --color-sand: #efefe6;
+
+  --shadow-card: 0 1px 0 rgba(20, 46, 38, 0.04), 0 1px 3px rgba(20, 46, 38, 0.05);
+  --shadow-pop: 0 12px 32px -8px rgba(20, 46, 38, 0.25), 0 2px 6px rgba(20, 46, 38, 0.08);
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--color-evergreen); outline-offset: 2px; border-radius: 6px; }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+
+/* topographic texture used sparingly on the brand surfaces */
+.topo {
+  background-image:
+    radial-gradient(ellipse 120% 80% at 90% 110%, rgba(52,120,91,0.35), transparent 60%),
+    repeating-radial-gradient(circle at 85% 120%, transparent 0 14px, rgba(245,245,239,0.045) 14px 15px);
+}
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
