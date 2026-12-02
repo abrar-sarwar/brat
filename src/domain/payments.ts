@@ -2,7 +2,7 @@ import type { Booking, PaymentStatus } from './types'
 
 const KNOWN: PaymentStatus[] = ['deposit_recorded', 'paid_in_full', 'balance_due', 'invoiced', 'refund_pending', 'refunded', 'credited']
 
-/** Parses the STORED value. Blank or unreadable is "unknown" and NEVER defaults to paid_in_full (US13-AC5). */
+/** Parses the STORED value. Blank or unreadable is "unknown" and NEVER defaults to paid_in_full (US13-AC6). */
 export function parsePaymentStatus(raw: string | null | undefined): PaymentStatus {
   const v = (raw ?? '').trim().toLowerCase()
   return (KNOWN as string[]).includes(v) ? (v as PaymentStatus) : 'unknown'

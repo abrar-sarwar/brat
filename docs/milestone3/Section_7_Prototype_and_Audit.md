@@ -15,13 +15,13 @@ Companion files in this folder: `forward-audit.md`, `backward-audit.md`, `prompt
 
 * **US1, Identify Missing Participant Information (objective O1)** is the central workflow. It is the check that decides whether each person on a departure is ready: named, with a verified waiver, guardian consent where required, and a usable emergency contact. It contains the richest rules and failure paths (review deadline, late responses, unreadable status), which is what an audit of an AI-built tool most needs to probe.
 * **US10, Maintain Accurate Participant Manifests (objective O3)** carries the outcome of US1 to the lead guide. It was chosen because it tests *information boundaries*: the guide must receive names, contacts, medical flags and waiver status, but never payment or refund data (E18), and it adds versioning, acknowledgement and offline behaviour.
-* **US13, Show Payment Status at Check-in (objective O7, proposed)** is the reservations desk's view of the same booking. It was chosen because it sits exactly on the boundary US10 protects, and because its requirement was **revised** during this milestone, which gives a real test of whether the tool can follow a changed requirement without leaking the old behaviour.
+* **US13, Show Payment Status at Check-in (objective O7)** is the reservations desk's view of the same booking. It was chosen because it sits exactly on the boundary US10 protects, and because its requirement was **revised** during this milestone, which gives a real test of whether the tool can follow a changed requirement without leaking the old behaviour.
 
 **Stakeholders who interact with the prototype** (as personas, not real accounts): Keisha Williams (Reservations Staff), Maya Chen (Operations Manager) and Jake Morrison (Lead Guide).
 
 **How the stories connect.** Reservations staff prepare a departure: they resolve participant gaps (US1), then at check-in see each booking's payment display and record or correct payment (US13). Payment and participant readiness are *separate gates*; paying never marks an unsafe participant ready. The manifest sent to the lead guide (US10) is built only from participant and waiver facts, so a payment correction produces no new manifest version. Operations monitors whether the guide acknowledged the latest manifest.
 
-**Outside prototype scope.** Real authentication and permissions; any payment provider, card handling or refund processing; the office exception record where refunds are handled (workflow W24); guide qualification, scheduling, equipment and vehicle checks; the go/no-go departure decision; real notification channels (SMS, e-mail, push); multi-user data sharing; and Milestone 1 acceptance criteria AC1-AC3 of US1 and US10, whose text was not available.
+**Outside prototype scope.** Real authentication and permissions; any payment provider, card handling or refund processing; the office exception record where refunds are handled (workflow W24); guide qualification, scheduling, equipment and vehicle checks; the go/no-go departure decision; real notification channels (SMS, e-mail, push); multi-user data sharing; and anything the team's final Milestone 3 package changes after this rough-draft Section 4.
 
 ---
 
@@ -39,92 +39,47 @@ npm run dev        # open http://localhost:5173/
 
 Use *Prototype Demo Controls* (bottom-left) to switch role, advance the simulated clock, and *Reset demonstration data*. `docs/demo-guide.md` gives a step-by-step walk-through. Data is held in the browser's localStorage only.
 
-**Screenshots** were captured from the running application by an automated browser script (`e2e/screenshots.spec.ts`), not drawn or mocked. Desktop 1440x1000, mobile 390x844. All data is fictional. The filenames carry the story and criterion IDs. The full index is `screenshot-index.md`.
+**Screenshots** were captured from the running application by an automated browser script (`e2e/screenshots.spec.ts`), not drawn or mocked. Desktop 1440x1000, mobile 390x844. All data is fictional. Eight figures were chosen to cover the stories and the revised US13; the filenames carry the story and criterion IDs. US13 numbering follows the team's final US13 (criterion 5 correction history, criterion 6 payment status unknown). The full index is `screenshot-index.md`.
 
 
-![Figure 1](screenshots/fig01_US1-US10-US13_operations-overview.png)
+![Figure 1](screenshots/fig01_US1-AC4-AC7_participant-readiness.png)
 
-**Figure 1.** Operations Overview for the Reservations Staff persona (context for US1, US10 and US13). Story and criterion: `US1-US10-US13`.
-
-
-![Figure 2](screenshots/fig02_US1-AC4-AC7_participant-readiness.png)
-
-**Figure 2.** Participant Readiness for D-4471: unnamed places, an emergency-contact conflict and an unreadable waiver status are listed as not ready (US1-AC4, AC6, AC7). Story and criterion: `US1-AC4-AC7`.
+**Figure 1.** Participant Readiness for D-4471: unnamed places, an emergency-contact conflict and an unreadable waiver status are listed as not ready (US1-AC4, AC6, AC7). Story and criterion: `US1-AC4-AC7`.
 
 
-![Figure 3](screenshots/fig03_US1-AC11_missing-waiver.png)
+![Figure 2](screenshots/fig02_US1-AC9-AC10_review-timeout-late-response.png)
 
-**Figure 3.** A participant with no waiver is shown as not ready with the reason stated, and a review can be requested (US1-AC11). Story and criterion: `US1-AC11`.
-
-
-![Figure 4](screenshots/fig04_US1-AC5_pending-paper-waiver.png)
-
-**Figure 4.** A paper waiver that has been received is pending review, not ready and not missing (US1-AC5). Story and criterion: `US1-AC5`.
+**Figure 2.** After the simulated 120-second deadline the review is expired; a late response is rejected and the participant stays unverified (US1-AC9, AC10). Story and criterion: `US1-AC9-AC10`.
 
 
-![Figure 5](screenshots/fig05_US1-AC9-AC10_review-timeout-late-response.png)
+![Figure 3](screenshots/fig03_US13-AC2_balance-owed.png)
 
-**Figure 5.** After the simulated 120-second deadline the review is expired; a late response is rejected and the participant stays unverified (US1-AC9, AC10). Story and criterion: `US1-AC9-AC10`.
-
-
-![Figure 6](screenshots/fig06_US1-AC11_corrected-participant-readiness.png)
-
-**Figure 6.** After a fresh review and a valid response the participant is Ready; the expired review's participant is now unverified (US1-AC11). Story and criterion: `US1-AC11`.
+**Figure 3.** A booking with a deposit recorded shows Balance Owed and is not cleared to board until payment is recorded (US13-AC2). Story and criterion: `US13-AC2`.
 
 
-![Figure 7](screenshots/fig07_US13-AC1_paid-in-full.png)
+![Figure 4](screenshots/fig04_US13-AC4_refund-pending-fixture-shows-paid-in-full.png)
 
-**Figure 7.** A paid-in-full booking shows Paid in Full with no payment step (US13-AC1). Story and criterion: `US13-AC1`.
-
-
-![Figure 8](screenshots/fig08_US13-AC2_balance-owed.png)
-
-**Figure 8.** A booking with a deposit recorded shows Balance Owed and is not cleared to board until payment is recorded (US13-AC2). Story and criterion: `US13-AC2`.
+**Figure 4.** The refund-pending fixture shows Paid in Full with no refund badge, warning or note (US13-AC4). The stored status is evidenced separately in the screenshot index, not by this image. Story and criterion: `US13-AC4`.
 
 
-![Figure 9](screenshots/fig09_US13-AC3_invoiced-corporate.png)
+![Figure 5](screenshots/fig05_US13-AC6_payment-status-unknown.png)
 
-**Figure 9.** A corporate booking shows Invoiced, never Paid in Full or Balance Owed (US13-AC3). Story and criterion: `US13-AC3`.
-
-
-![Figure 10](screenshots/fig10_US13-AC4_refund-pending-fixture-shows-paid-in-full.png)
-
-**Figure 10.** The refund-pending fixture shows Paid in Full with no refund badge, warning or note (US13-AC4). The stored status is evidenced separately in the screenshot index, not by this image. Story and criterion: `US13-AC4`.
+**Figure 5.** A blank payment status shows Payment Status Unknown with an instruction to confirm with the organiser (US13-AC6). Story and criterion: `US13-AC6`.
 
 
-![Figure 11](screenshots/fig11_US13-AC5_payment-status-unknown.png)
+![Figure 6](screenshots/fig06_US13-AC5_payment-correction-history.png)
 
-**Figure 11.** A blank payment status shows Payment Status Unknown with an instruction to confirm with the organiser (US13-AC5). Story and criterion: `US13-AC5`.
-
-
-![Figure 12](screenshots/fig12_US13-AC6_payment-correction-form.png)
-
-**Figure 12.** The payment status correction form: booking, current check-in status, permitted corrected status, Save and Cancel (US13-AC6). Story and criterion: `US13-AC6`.
+**Figure 6.** Payment status history after two saved corrections: previous status, new status, responsible staff member and time (US13-AC5). Story and criterion: `US13-AC5`.
 
 
-![Figure 13](screenshots/fig13_US13-AC6_payment-correction-history.png)
+![Figure 7](screenshots/fig07_US10-AC6_mobile-lead-guide-manifest.png)
 
-**Figure 13.** Payment status history after two saved corrections: previous status, new status, responsible staff member and time (US13-AC6). Story and criterion: `US13-AC6`.
-
-
-![Figure 14](screenshots/fig14_US10-AC6_lead-guide-manifest-no-payment-data.png)
-
-**Figure 14.** The lead guide manifest on desktop: names, waiver labels, contacts, medical notes, late changes and version, with no payment or refund data (US10-AC6). Story and criterion: `US10-AC6`.
+**Figure 7.** The lead guide manifest at phone width: names, waiver labels, contacts and late changes, with no payment or refund data (US10-AC6). Story and criterion: `US10-AC6`.
 
 
-![Figure 15](screenshots/fig15_US10-AC6_mobile-lead-guide-manifest.png)
+![Figure 8](screenshots/fig08_US10-AC4_unacknowledged-manifest-version.png)
 
-**Figure 15.** The same manifest at phone width (US10-AC6). Story and criterion: `US10-AC6`.
-
-
-![Figure 16](screenshots/fig16_US10-AC4-AC5_unacknowledged-outdated-manifest.png)
-
-**Figure 16.** Manifest Monitoring after 15 simulated minutes: the latest version is not acknowledged and an older version was acknowledged (US10-AC4, AC5). Story and criterion: `US10-AC4-AC5`.
-
-
-![Figure 17](screenshots/fig17_US10-AC5_latest-version-acknowledged.png)
-
-**Figure 17.** Acknowledging the latest version on a phone-sized screen (US10-AC5). Story and criterion: `US10-AC5`.
+**Figure 8.** Manifest Monitoring after the 8:30 departure time passed: the latest manifest version is shown as not acknowledged ("Departure leaves 8:30 AM"), the Operations Manager has been notified, and an older version had been acknowledged (US10-AC4, AC5). Story and criterion: `US10-AC4`.
 
 
 ---
@@ -139,13 +94,13 @@ Every prompt available to this report is listed in order. The complete text of e
 | 2 | Interaction prompt | "open it so i can see it" (Appendix A.2) |
 | 3 | Functionality correction prompt | The revised authoritative US13, the payment display and correction-history requirements, regression checks and this audit (Appendix A.3) |
 
-**Not available.** No design-refinement prompts exist; none were issued. Any prompts the team used elsewhere (for example to draft Milestone 1 or 2, or in another tool) are **not in this session and must be supplied by the team**. They have not been reconstructed. The session was continued once after the model's context filled; the automatically generated continuation summary is not a user prompt and is not listed.
+**Not available.** No design-refinement prompts exist; none were issued. Any prompts the team used elsewhere (for example to draft Milestone 1, 2 or the final stories, or in another tool) are **not in this session and must be supplied by the team**. They have not been reconstructed. The session was continued once after the model's context filled; the automatically generated continuation summary is not a user prompt and is not listed.
 
 ---
 
 ## 7.4 Forward audit
 
-**Method.** Each acceptance criterion available in the Milestone 2 text, plus the six revised US13 criteria, was compared with the running prototype and rated with exactly one status. Definitions: **Met**: the complete expected behaviour was implemented and verified through an actual test or observed interaction. **Partly Met**: some behaviour exists but one or more required conditions are incomplete or unverified. **Missing**: the required behaviour is absent. Criteria whose text is unavailable are marked **Pending source verification**, are not evaluated, and are excluded from the denominator. No rating rests on the source code alone. The detailed table with limitations is `forward-audit.md`.
+**Method.** All 25 acceptance criteria (US1 criteria 1-12, US10 criteria 1-7, US13 criteria 1-6) was compared with the running prototype and rated with exactly one status. Definitions: **Met**: the complete expected behaviour was implemented and verified through an actual test or observed interaction. **Partly Met**: some behaviour exists but one or more required conditions are incomplete or unverified. **Missing**: the required behaviour is absent. Criterion wording comes from Section 4 of the team's rough draft (`CIS3300_M3_Rough_Draft.pdf`); no criterion text was invented. Section 4 is a rough draft, so the ratings should be re-checked if its wording changes before submission. No rating rests on the source code alone. The detailed table with limitations is `forward-audit.md`.
 
 ### 7.4.1 Results by criterion
 
@@ -154,61 +109,67 @@ Every prompt available to this report is listed in order. The complete text of e
 
 | User Story | Acceptance Criterion | Expected Behavior | Observed Prototype Behavior | Status | Verification Evidence |
 |---|---|---|---|---|---|
-| US1 | AC1 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US1 | AC2 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US1 | AC3 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US1 | AC4 | Places held with no names: each unnamed place is listed as not ready and counted, not ignored. | BRAT-248817 holds 4 places with 2 named. 'Unnamed Place 1/2' appear as separate not-ready rows and are counted (D-4471: 14 places = 12 named + 2 unnamed). They are derived entries, not Participant records. Naming a place reduces the count; naming past places_held is rejected. | **Met** | [V: US1-AC4](../../src/domain/acceptance.test.ts#L36); [E: staff → guide → operations](../../e2e/scenario.spec.ts); [fig02](screenshots/fig02_US1-AC4-AC7_participant-readiness.png) |
-| US1 | AC5 | A paper waiver seen at check-in but not yet entered: participant is pending while the paper waiver goes through the review; not ready and not missing. | 'Record paper waiver received' creates a waiver in pending with a queued review. Row reads 'Paper received, pending review'. Receipt is not verification. Hana Kim is seeded in this state. | **Met** | [V: US1-AC5](../../src/domain/acceptance.test.ts#L53); [fig04](screenshots/fig04_US1-AC5_pending-paper-waiver.png) |
-| US1 | AC6 | An emergency contact who is also on the same departure: participant is not ready for emergency contact. | Dev Raman lists Priya Raman (also on D-4471): 'On this departure', not ready. Correcting the contact recalculates readiness to Ready. Invalid corrections are rejected. | **Met** | [V: US1-AC6](../../src/domain/acceptance.test.ts#L68); [fig02](screenshots/fig02_US1-AC4-AC7_participant-readiness.png) |
-| US1 | AC7 | A waiver status that cannot be read: not ready, and the reason is stated. | Anika Raman's stored value 'N/A#err' parses to unreadable. The row says 'Unreadable'; the drawer states the raw value and that it is treated as not ready. | **Met** | [V: US1-AC7](../../src/domain/acceptance.test.ts#L83); [fig02](screenshots/fig02_US1-AC4-AC7_participant-readiness.png) |
-| US1 | AC8 | An open review receives an empty or status-less submission: reviewer sees the rejection; check-in staff see 'unverified' on the next roster view. | Empty or status-less payloads are rejected with named errors; the waiver is set unverified and the roster shows Unverified. A corrected reply inside the window can still succeed. | **Met** | [V: US1-AC8](../../src/domain/acceptance.test.ts#L94); [E: staff → guide → operations](../../e2e/scenario.spec.ts) |
-| US1 | AC9 | No usable response by the deadline (120 s, proposed): participant shown unverified; staff see it at the deadline or next view. | Deadline = request + 120 s on the simulation clock. At the deadline the waiver becomes unverified, the roster updates and a staff notification is raised. Boundary tested at 119 s and 120 s. | **Met** | [V: US1-AC9](../../src/domain/acceptance.test.ts#L116); [E: review timeout and late response](../../e2e/scenario.spec.ts); [fig05](screenshots/fig05_US1-AC9-AC10_review-timeout-late-response.png) |
-| US1 | AC10 | Deadline passed, participant unverified, a response for that expired review arrives: participant stays unverified; late response rejected. | A response to an expired review is rejected ('Rejected: response is late') and the participant stays Unverified, including when the clock tick has not yet run. | **Met** | [V: US1-AC10](../../src/domain/acceptance.test.ts#L130); [E: review timeout and late response](../../e2e/scenario.spec.ts); [fig05](screenshots/fig05_US1-AC9-AC10_review-timeout-late-response.png) |
-| US1 | AC11 | A matching open review reports a missing/incomplete waiver or missing guardian consent: gap shown; participant stays uncleared; reviewer gets immediate feedback; staff see the gap; a fresh review can be requested after correction. | Each case shows its own gap; the participant stays not ready; the reviewer gets an immediate result banner; a fresh review after correction can verify (tested for a minor). A reviewer cannot use not_required for a minor. | **Partly Met** | [V: US1-AC11](../../src/domain/acceptance.test.ts#L143); [V: US1-AC11 organiser-only](../../src/domain/acceptance.test.ts#L175); [fig03](screenshots/fig03_US1-AC11_missing-waiver.png); [fig06](screenshots/fig06_US1-AC11_corrected-participant-readiness.png) |
-| US1 | AC12 | Staff open a waiver check but the review cannot be queued: participant shown unverified; failure shown immediately; fresh review offered. | One-shot demo 'queue failure' makes the next request fail: red error, participant Unverified with reason, button becomes 'Retry failed review', which queues normally. | **Met** | [V: US1-AC12](../../src/domain/acceptance.test.ts#L181); [E: queue failure then retry](../../e2e/scenario.spec.ts) |
+| US1 | AC1 | Given a booking with incomplete participant information, when staff review it, then the missing information is identified. | Each gap is named per participant: missing waiver, missing guardian consent, emergency contact on the same departure, missing emergency contact, missing date of birth, missing weight for rafting. Every issue carries a readable message and appears in the departure readiness list. | **Met** | [V: US1-AC1](../../src/domain/acceptance.test.ts#L36); [fig01](screenshots/fig01_US1-AC4-AC7_participant-readiness.png) |
+| US1 | AC2 | Given a minor without valid parent or guardian consent, when readiness is checked, then the participant is identified as not ready. | Jordan Doyle (age 15) is shown as Minor, guardian consent Missing, Not ready. An organiser-only guardian record does not clear a minor; only a verified review that reports signed consent does. | **Met** | [V: US1-AC2](../../src/domain/acceptance.test.ts#L53); [V: US1-AC11 organiser-only](../../src/domain/acceptance.test.ts#L216); [fig01](screenshots/fig01_US1-AC4-AC7_participant-readiness.png) |
+| US1 | AC3 | Given missing information is provided, when staff review the booking again, then its readiness status reflects the updated information. | Correcting a missing weight on a rafting participant removes the issue and moves the participant from Not ready to Ready; the departure's ready count rises by one. Correcting an emergency contact and a fresh review work the same way. | **Met** | [V: US1-AC3](../../src/domain/acceptance.test.ts#L62); [V: US1-AC6](../../src/domain/acceptance.test.ts#L109); [V: US1-AC11](../../src/domain/acceptance.test.ts#L184) |
+| US1 | AC4 | Places held with no names: each unnamed place is listed as not ready and counted, not ignored. | BRAT-248817 holds 4 places with 2 named. 'Unnamed Place 1/2' appear as separate not-ready rows and are counted (D-4471: 14 places = 12 named + 2 unnamed). They are derived entries, not Participant records. Naming a place reduces the count; naming past places_held is rejected. | **Met** | [V: US1-AC4](../../src/domain/acceptance.test.ts#L77); [E: staff → guide → operations](../../e2e/scenario.spec.ts); [fig01](screenshots/fig01_US1-AC4-AC7_participant-readiness.png) |
+| US1 | AC5 | Given a paper waiver that staff have seen at check-in but not yet entered in the system, when readiness is checked, then the participant is shown as waiver pending entry, not as ready and not as missing. | 'Record paper waiver received' creates a waiver in pending with a queued review. Row reads 'Paper received, pending review'. Receipt is not verification. Hana Kim is seeded in this state. | **Met** | [V: US1-AC5](../../src/domain/acceptance.test.ts#L94) |
+| US1 | AC6 | An emergency contact who is also on the same departure: participant is not ready for emergency contact. | Dev Raman lists Priya Raman (also on D-4471): 'On this departure', not ready. Correcting the contact recalculates readiness to Ready. Invalid corrections are rejected. | **Met** | [V: US1-AC6](../../src/domain/acceptance.test.ts#L109); [fig01](screenshots/fig01_US1-AC4-AC7_participant-readiness.png) |
+| US1 | AC7 | A waiver status that cannot be read: not ready, and the reason is stated. | Anika Raman's stored value 'N/A#err' parses to unreadable. The row says 'Unreadable'; the drawer states the raw value and that it is treated as not ready. | **Met** | [V: US1-AC7](../../src/domain/acceptance.test.ts#L124); [fig01](screenshots/fig01_US1-AC4-AC7_participant-readiness.png) |
+| US1 | AC8 | An open review receives an empty or status-less submission: reviewer sees the rejection; check-in staff see 'unverified' on the next roster view. | Empty or status-less payloads are rejected with named errors; the waiver is set unverified and the roster shows Unverified. A corrected reply inside the window can still succeed. | **Met** | [V: US1-AC8](../../src/domain/acceptance.test.ts#L135); [E: staff → guide → operations](../../e2e/scenario.spec.ts) |
+| US1 | AC9 | No usable response by the deadline (120 s, proposed): participant shown unverified; staff see it at the deadline or next view. | Deadline = request + 120 s on the simulation clock. At the deadline the waiver becomes unverified, the roster updates and a staff notification is raised. Boundary tested at 119 s and 120 s. | **Met** | [V: US1-AC9](../../src/domain/acceptance.test.ts#L157); [E: review timeout and late response](../../e2e/scenario.spec.ts); [fig02](screenshots/fig02_US1-AC9-AC10_review-timeout-late-response.png) |
+| US1 | AC10 | Deadline passed, participant unverified, a response for that expired review arrives: participant stays unverified; late response rejected. | A response to an expired review is rejected ('Rejected: response is late') and the participant stays Unverified, including when the clock tick has not yet run. | **Met** | [V: US1-AC10](../../src/domain/acceptance.test.ts#L171); [E: review timeout and late response](../../e2e/scenario.spec.ts); [fig02](screenshots/fig02_US1-AC9-AC10_review-timeout-late-response.png) |
+| US1 | AC11 | Given a review open for a participant, when a response that matches it reports the waiver as missing, incomplete, or required guardian consent as missing, then the gap is shown, the participant remains unverified, the reviewer is aware immediately, the check-in staff member sees the gap, and staff can request a fresh check after the gap is corrected. | Each case shows its own gap; the participant stays not ready; the reviewer gets an immediate result banner; a fresh review after correction can verify (tested for a minor). A reviewer cannot use not_required for a minor. | **Partly Met** | [V: US1-AC11](../../src/domain/acceptance.test.ts#L184); [V: US1-AC11 organiser-only](../../src/domain/acceptance.test.ts#L216) |
+| US1 | AC12 | Staff open a waiver check but the review cannot be queued: participant shown unverified; failure shown immediately; fresh review offered. | One-shot demo 'queue failure' makes the next request fail: red error, participant Unverified with reason, button becomes 'Retry failed review', which queues normally. | **Met** | [V: US1-AC12](../../src/domain/acceptance.test.ts#L222); [E: queue failure then retry](../../e2e/scenario.spec.ts) |
 
 **US10: Maintain Accurate Participant Manifests**
 
 | User Story | Acceptance Criterion | Expected Behavior | Observed Prototype Behavior | Status | Verification Evidence |
 |---|---|---|---|---|---|
-| US10 | AC1 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US10 | AC2 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US10 | AC3 | Not in the supplied Milestone 2 text | Not implemented or evaluated. Pending source verification | **Pending source verification** | none |
-| US10 | AC4 | A new manifest version the guide's phone has not acknowledged within a set time (15 min, proposed): the Operations Manager is told; the version is shown as not acknowledged. | At issue + 15 min on the simulation clock the latest unacknowledged version shows 'Not acknowledged' and one in-app notification goes to Maya, once per version. Boundary tested at 14:59 and 15:00. | **Met** | [V: US10-AC4](../../src/domain/acceptance.test.ts#L449); [E: staff → guide → operations](../../e2e/scenario.spec.ts); [fig16](screenshots/fig16_US10-AC4-AC5_unacknowledged-outdated-manifest.png) |
-| US10 | AC5 | An acknowledgement naming an older version arrives: the latest version is still shown as not acknowledged. | With versions 1, 2, 3: a v2 acknowledgement when v3 is latest records v2 and leaves v3 unacknowledged; an acknowledgement not newer than the recorded one is ignored; only an acknowledgement of v3 clears v3. Seed D-4485 starts in this state. | **Met** | [V: US10-AC5](../../src/domain/acceptance.test.ts#L469); [V: US10-AC5 fixture](../../src/domain/acceptance.test.ts#L496); [fig16](screenshots/fig16_US10-AC4-AC5_unacknowledged-outdated-manifest.png); [fig17](screenshots/fig17_US10-AC5_latest-version-acknowledged.png) |
-| US10 | AC6 | Any manifest version opened by the guide contains no payment status, pending refund or internal notes. | The guide data is a separate whitelist projection of six fields. Tests serialise every snapshot and the phone cache and assert none of the forbidden terms or values appear (now including the office exception note and the refund-pending booking). The rendered guide page at phone size is checked in the browser for payment, refund, balance, invoice, booking references and dollar amounts. | **Met** | [V: US10-AC6](../../src/domain/acceptance.test.ts#L504); [V: US13-AC4 guide manifest](../../src/domain/acceptance.test.ts#L330); [E: rendered refund check](../../e2e/us13.spec.ts); [fig14](screenshots/fig14_US10-AC6_lead-guide-manifest-no-payment-data.png); [fig15](screenshots/fig15_US10-AC6_mobile-lead-guide-manifest.png) |
-| US10 | AC7 | A guide who was never given the latest version, and the departure leaves: this is visible afterwards as a recorded event. | 'Simulate departure event' records a handoff incident (latest vs acknowledged version) when the latest version is not acknowledged; it appears on Manifest Monitoring and as an ops notification. D-4466 is seeded with one. Departure status is not changed. | **Partly Met** | [V: US10-AC7](../../src/domain/acceptance.test.ts#L523); [fig16](screenshots/fig16_US10-AC4-AC5_unacknowledged-outdated-manifest.png) |
+| US10 | AC1 | Given a scheduled departure, when the guide reviews the participant manifest, then available participant information and outstanding requirements are identifiable. | The guide manifest lists each participant with name, waiver label (Verified complete, Pending review, Missing, Not verified, Incomplete, Status unreadable), guardian consent for minors, emergency contact and medical note, plus a count of unnamed places and the version. | **Met** | [V: US10-AC1](../../src/domain/acceptance.test.ts#L490); [fig07](screenshots/fig07_US10-AC6_mobile-lead-guide-manifest.png) |
+| US10 | AC2 | Given participant information changes after a manifest is issued, when the change is recorded, then the updated information and whether the guide received it are identifiable. | A change after issue produces a new version whose 'late changes' list names the participant and the kind of change. Acknowledgement status shows whether the guide has received it: after a change, an earlier acknowledgement shows 'Older version acknowledged' until the new version is acknowledged. | **Met** | [V: US10-AC2](../../src/domain/acceptance.test.ts#L504); [V: manifest version changes](../../src/domain/acceptance.test.ts#L669); [fig07](screenshots/fig07_US10-AC6_mobile-lead-guide-manifest.png) |
+| US10 | AC3 | Given that phone service is unavailable, when the guide needs previously provided essential departure information, then that information remains accessible. | While offline the guide's phone keeps the last version it received, labelled 'may not be current'. Changes made at base while the phone is offline do not alter it, and an acknowledgement is queued on the phone and not received by operations until the connection returns. | **Met** | [V: US10-AC3](../../src/domain/acceptance.test.ts#L519); [V: offline](../../src/domain/acceptance.test.ts#L651); [E: offline snapshot and queued acknowledgement](../../e2e/scenario.spec.ts) |
+| US10 | AC4 | Given a new manifest version that the guide's phone has not acknowledged before the departure leaves, when that time passes, then the Operations Manager is told and the version is shown as not acknowledged. | The acknowledgement deadline is the departure's scheduled start (D-4471 leaves 8:30 AM, D-4478 9:15 AM, D-4485 10:00 AM). Before that time a version stays Awaiting / Older version acknowledged, even 15 minutes or 2 hours after issue. At the scheduled start, the latest unacknowledged version shows 'Not acknowledged' and one in-app notification goes to Maya, once per version (boundary tested at 08:29:59 and 08:30:00). An acknowledgement before the departure time produces no notification. A version issued after the scheduled start is unacknowledged immediately. Monitoring shows 'Departure leaves' instead of a timer. | **Met** | [V: US10-AC4](../../src/domain/acceptance.test.ts#L532); [V: US10-AC4 acknowledged in time](../../src/domain/acceptance.test.ts#L557); [V: US10-AC4 issued late](../../src/domain/acceptance.test.ts#L567); [E: staff → guide → operations](../../e2e/scenario.spec.ts); [fig08](screenshots/fig08_US10-AC4_unacknowledged-manifest-version.png) |
+| US10 | AC5 | An acknowledgement naming an older version arrives: the latest version is still shown as not acknowledged. | With versions 1, 2, 3: a v2 acknowledgement when v3 is latest records v2 and leaves v3 unacknowledged; an acknowledgement not newer than the recorded one is ignored; only an acknowledgement of v3 clears v3. Seed D-4485 starts in this state. | **Met** | [V: US10-AC5](../../src/domain/acceptance.test.ts#L575); [V: US10-AC5 fixture](../../src/domain/acceptance.test.ts#L602); [fig08](screenshots/fig08_US10-AC4_unacknowledged-manifest-version.png) |
+| US10 | AC6 | Any manifest version opened by the guide contains no payment status, pending refund or internal notes. | The guide data is a separate whitelist projection of six fields. Tests serialise every snapshot and the phone cache and assert none of the forbidden terms or values appear (now including the office exception note and the refund-pending booking). The rendered guide page at phone size is checked in the browser for payment, refund, balance, invoice, booking references and dollar amounts. | **Met** | [V: US10-AC6](../../src/domain/acceptance.test.ts#L610); [V: US13-AC4 guide manifest](../../src/domain/acceptance.test.ts#L371); [E: rendered refund check](../../e2e/us13.spec.ts); [fig07](screenshots/fig07_US10-AC6_mobile-lead-guide-manifest.png) |
+| US10 | AC7 | A guide who was never given the latest version, and the departure leaves: this is visible afterwards as a recorded event. | 'Simulate departure event' records a handoff incident (latest vs acknowledged version) when the latest version is not acknowledged; it appears on Manifest Monitoring and as an ops notification. D-4466 is seeded with one. Departure status is not changed. | **Partly Met** | [V: US10-AC7](../../src/domain/acceptance.test.ts#L629); [fig08](screenshots/fig08_US10-AC4_unacknowledged-manifest-version.png) |
 
 **US13: Show Payment Status at Check-in (revised)**
 
 | User Story | Acceptance Criterion | Expected Behavior | Observed Prototype Behavior | Status | Verification Evidence |
 |---|---|---|---|---|---|
-| US13 | AC1 | A booking whose payment status is paid in full, opened at check-in: shows 'paid in full' and the group can be checked in with no payment step. | BRAT-260101 shows Paid in Full with no payment action; recording a balance payment is refused. The group can be checked in when its participants are ready. | **Met** | [V: US13-AC1](../../src/domain/acceptance.test.ts#L258); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig07](screenshots/fig07_US13-AC1_paid-in-full.png) |
-| US13 | AC2 | Deposit recorded or balance due, opened at check-in: shows 'balance owed'; the group is not shown as cleared to board until staff record the payment. | Both stored values display Balance Owed. 'Not cleared to board' and a refused check-in until payment is recorded. Recording changes the stored status to paid_in_full. Payment alone never clears the participant gate. | **Met** | [V: US13-AC2](../../src/domain/acceptance.test.ts#L268); [V: US13-AC2 safety independence](../../src/domain/acceptance.test.ts#L285); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig08](screenshots/fig08_US13-AC2_balance-owed.png) |
-| US13 | AC3 | A corporate booking whose payment status is invoiced: shows 'invoiced' and never 'paid in full' or 'balance owed' (E19). | BRAT-260188 shows Invoiced. No collection rule is applied; balance recording is refused. | **Met** | [V: US13-AC3](../../src/domain/acceptance.test.ts#L303); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig09](screenshots/fig09_US13-AC3_invoiced-corporate.png) |
-| US13 | AC4 | Refund pending, opened at check-in: shows 'paid in full' with no refund indicator; the lead guide's manifest never shows payment status or refunds (E18). | BRAT-260230 (stored refund_pending) renders Paid in Full with the same badge class and the same guidance as BRAT-260101. No refund badge, warning, tooltip, filter, count, history entry or note appears anywhere in the rendered page or its HTML. The stored value is still refund_pending. The refund note is kept as office data (office_exception_note) that no screen renders. The guide manifest contains no payment or refund text. | **Met** | [V: US13-AC4 display](../../src/domain/acceptance.test.ts#L311); [V: US13-AC4 guide manifest](../../src/domain/acceptance.test.ts#L330); [V: US13-AC4 mapping](../../src/domain/acceptance.test.ts#L337); [E: rendered AC4 (page text and HTML)](../../e2e/us13.spec.ts); [fig10](screenshots/fig10_US13-AC4_refund-pending-fixture-shows-paid-in-full.png) |
-| US13 | AC5 | Payment status blank or cannot be read, opened at check-in: shows 'payment status unknown', not 'paid in full'; staff told to confirm with the organiser; no payment provider assumed (OQ-15). | BRAT-260275 (blank) shows Payment Status Unknown with 'Confirm it with the organiser'. Tested for blank, whitespace, null, undefined, garbled and case-variant strings, and for an unreadable value on a real booking; none default to Paid in Full. No provider is referenced. | **Met** | [V: US13-AC5](../../src/domain/acceptance.test.ts#L348); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig11](screenshots/fig11_US13-AC5_payment-status-unknown.png) |
-| US13 | AC6 | Staff correct a booking's payment status at check-in: when saved, the earlier status, the new status, who made the correction and when are kept (SI-4 answer 19). | A saved correction stores previous status, new status, the active staff member's name and id, and the simulation-clock timestamp. Several corrections accumulate and earlier ones are never changed. Cancelling, refused, no-change and unauthorised attempts write nothing. History survives reload and is cleared by Reset. Booking status, displayed status and boarding gate update immediately. | **Met** | [V: US13-AC6 saved correction](../../src/domain/acceptance.test.ts#L369); [V: US13-AC6 no record](../../src/domain/acceptance.test.ts#L399); [V: US13-AC6 hidden previous value](../../src/domain/acceptance.test.ts#L413); [E: rendered AC6 save/cancel/reload](../../e2e/us13.spec.ts); [fig12](screenshots/fig12_US13-AC6_payment-correction-form.png); [fig13](screenshots/fig13_US13-AC6_payment-correction-history.png) |
+| US13 | AC1 | A booking whose payment status is paid in full, opened at check-in: shows 'paid in full' and the group can be checked in with no payment step. | BRAT-260101 shows Paid in Full with no payment action; recording a balance payment is refused. The group can be checked in when its participants are ready. | **Met** | [V: US13-AC1](../../src/domain/acceptance.test.ts#L299); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts) |
+| US13 | AC2 | Deposit recorded or balance due, opened at check-in: shows 'balance owed'; the group is not shown as cleared to board until staff record the payment. | Both stored values display Balance Owed. 'Not cleared to board' and a refused check-in until payment is recorded. Recording changes the stored status to paid_in_full. Payment alone never clears the participant gate. | **Met** | [V: US13-AC2](../../src/domain/acceptance.test.ts#L309); [V: US13-AC2 safety independence](../../src/domain/acceptance.test.ts#L326); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig03](screenshots/fig03_US13-AC2_balance-owed.png) |
+| US13 | AC3 | A corporate booking whose payment status is invoiced: shows 'invoiced' and never 'paid in full' or 'balance owed' (E19). | BRAT-260188 shows Invoiced. No collection rule is applied; balance recording is refused. | **Met** | [V: US13-AC3](../../src/domain/acceptance.test.ts#L344); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts) |
+| US13 | AC4 | Refund pending, opened at check-in: shows 'paid in full' with no refund indicator; the lead guide's manifest never shows payment status or refunds (E18). | BRAT-260230 (stored refund_pending) renders Paid in Full with the same badge class and the same guidance as BRAT-260101. No refund badge, warning, tooltip, filter, count, history entry or note appears anywhere in the rendered page or its HTML. The stored value is still refund_pending. The refund note is kept as office data (office_exception_note) that no screen renders. The guide manifest contains no payment or refund text. | **Met** | [V: US13-AC4 display](../../src/domain/acceptance.test.ts#L352); [V: US13-AC4 guide manifest](../../src/domain/acceptance.test.ts#L371); [V: US13-AC4 mapping](../../src/domain/acceptance.test.ts#L378); [E: rendered AC4 (page text and HTML)](../../e2e/us13.spec.ts); [fig04](screenshots/fig04_US13-AC4_refund-pending-fixture-shows-paid-in-full.png) |
+| US13 | AC6 | Payment status blank or cannot be read, opened at check-in: shows 'payment status unknown', not 'paid in full'; staff told to confirm with the organiser; no payment provider assumed (OQ-15). | BRAT-260275 (blank) shows Payment Status Unknown with 'Confirm it with the organiser'. Tested for blank, whitespace, null, undefined, garbled and case-variant strings, and for an unreadable value on a real booking; none default to Paid in Full. No provider is referenced. | **Met** | [V: US13-AC6](../../src/domain/acceptance.test.ts#L389); [E: rendered AC1/AC2/AC3/AC5](../../e2e/us13.spec.ts); [fig05](screenshots/fig05_US13-AC6_payment-status-unknown.png) |
+| US13 | AC5 | Staff correct a booking's payment status at check-in: when saved, the earlier status, the new status, who made the correction and when are kept (SI-4 answer 19). | A saved correction stores previous status, new status, the active staff member's name and id, and the simulation-clock timestamp. Several corrections accumulate and earlier ones are never changed. Cancelling, refused, no-change and unauthorised attempts write nothing. History survives reload and is cleared by Reset. Booking status, displayed status and boarding gate update immediately. | **Met** | [V: US13-AC5 saved correction](../../src/domain/acceptance.test.ts#L410); [V: US13-AC5 no record](../../src/domain/acceptance.test.ts#L440); [V: US13-AC5 hidden previous value](../../src/domain/acceptance.test.ts#L454); [E: rendered AC6 save/cancel/reload](../../e2e/us13.spec.ts); [fig06](screenshots/fig06_US13-AC5_payment-correction-history.png) |
 
 ### 7.4.2 Summary (calculated from the rows above)
 
 | Story | Verified Criteria | Met | Partly Met | Missing | Pending Source Verification |
 |---|---|---|---|---|---|
-| US1 | 9 | 8 | 1 | 0 | 3 |
-| US10 | 4 | 3 | 1 | 0 | 3 |
+| US1 | 12 | 11 | 1 | 0 | 0 |
+| US10 | 7 | 6 | 1 | 0 | 0 |
 | US13 | 6 | 6 | 0 | 0 | 0 |
-| **Total** | **19** | **17** | **2** | **0** | **6** |
+| **Total** | **25** | **23** | **2** | **0** | **0** |
 
-* **US1**: eight of nine available criteria are Met. AC11 is Partly Met because the source documents disagree about the participant's resulting state ("unverified" in section 7, "uncleared" in section 6(d)); this is a requirements conflict the team must rule on.
-* **US10**: three of four available criteria are Met. AC7 is Partly Met because the system can observe *acknowledgement* but not *delivery*, so "never given the latest version" is approximated.
-* **US13**: all six available criteria are Met **as written**. That is a statement about behaviour, not about stakeholder agreement: the revised refund-pending presentation has not been confirmed with Tom, and the office exception record where refunds belong is not implemented.
-* **6 criteria** (US1 and US10, AC1-AC3 each) are pending source verification. Their content was not supplied and was not invented. **Neither US1 nor US10 may be called fully compliant** until they are evaluated.
+* **US1**: eleven of twelve criteria are Met. **AC11** is Partly Met: the criterion says the participant "remains unverified", but the prototype shows the participant as not ready with the reviewer's specific gap and stores incomplete or missing, not unverified. The sources use two terms ("unverified", "uncleared"), so the team should settle one.
+* **US10**: six of seven criteria are Met. **AC4** was a gap in the first revision (a fixed 15-minute window instead of "before the departure leaves") and has now been fixed: the acknowledgement deadline is the departure's scheduled start, and it is tested at 08:29:59 and 08:30:00. **AC7** is Partly Met because the system can observe *acknowledgement* but not *delivery*, so "never given the latest version" is approximated.
+* **US13**: all six criteria are Met **as written**. That is a statement about behaviour, not about stakeholder agreement: the revised refund-pending presentation has not been confirmed with Tom, and the office exception record where refunds belong is not implemented.
+* Criteria 1-3 of US1 and US10 were rated in this revision from the Section 4 text, with new tests (`US1-AC1` to `AC3`, `US10-AC1` to `AC3`) as evidence. No story is reported as fully compliant by this audit alone, and nothing here is human-reviewed.
 
-### 7.4.3 Simulation limitations
+### 7.4.3 Numbering and wording notes
 
-Time is a simulated clock, and the 120-second review limit and 15-minute acknowledgement limit are team proposals (assumptions A2 and A3), not stakeholder policy. Roles are a demonstration switcher and the route guard is client-side only; it is not authorization. Connectivity is one flag, not a network. State lives in one browser; nothing is shared. No payment provider, card handling or refund processing exists or is assumed.
+* **US13** follows the final US13 in Section 4: criterion 5 is the payment correction history and criterion 6 is payment status unknown (the first build numbered them the other way round).
+* **US10 criterion 4** reads "before the departure leaves". The draft's change log (M3-3) records that assumption A3 (15 minutes) was disproved after Jake (SI-3, answer 14) and Maya (SI-2, answer 19) said guides have no signal on the road and Maya wants an unacknowledged change shown plainly on the departure rather than a timer. The prototype originally still used the 15-minute window (rated Partly Met); it was changed to use the departure's scheduled start and is now rated Met. The draft also notes the criterion text still says "the guide's phone" and "when that time passes", which the team may want to tidy.
+* **US1 criterion 5** says "waiver pending entry"; the prototype's label is "Paper received, pending review" with the same status (pending, not ready, not missing). Rated Met with the label noted.
 
-### 7.4.4 Verification runs (actual results)
+### 7.4.4 Simulation limitations
+
+Time is a simulated clock. The 120-second review window is a team proposal (A2), partly validated with Keisha (SI-4, answer 22) but not confirmed policy. The earlier 15-minute acknowledgement window (superseded A3) has been removed; the deadline is the departure's scheduled start. Roles are a demonstration switcher and the route guard is client-side only; it is not authorization. Connectivity is one flag, not a network. State lives in one browser; nothing is shared. No payment provider, card handling or refund processing exists or is assumed.
+
+### 7.4.5 Verification runs (actual results)
 
 Run on the delivered code on macOS with Node v26.14.0 and Playwright's Chromium headless shell:
 
@@ -216,7 +177,7 @@ Run on the delivered code on macOS with Node v26.14.0 and Playwright's Chromium 
 |---|---|---|
 | Type check | `npx tsc --noEmit` | No errors |
 | Build | `npm run build` | Succeeded (one warning: a bundle chunk above 500 kB) |
-| Unit and acceptance tests | `npx vitest run` | **1 file, 39 tests, 39 passed** |
+| Unit and acceptance tests | `npx vitest run` | **1 file, 47 tests, 47 passed** |
 | Browser tests | `npx playwright test` | **11 tests, 11 passed** (6 end-to-end scenarios, 4 US13 rendered-interface tests, 1 screenshot capture) |
 | Lint | none | **No linter is configured in the project**; none was run. The TypeScript compiler is the only static check |
 
@@ -226,35 +187,36 @@ Run on the delivered code on macOS with Node v26.14.0 and Playwright's Chromium 
 
 ## 7.5 Backward audit
 
-**Method.** Every implemented screen and meaningful control was traced back to the requirement that supports it, the model element it touches, and a classification: **Required** (a source asks for it), **Supporting UI** (needed to make something required usable, specifics are the tool's), **Demo-only** (exists to demonstrate criteria), or **Unapproved addition** (nobody asked for it). The complete 88-row audit (`B-01` to `B-88`) and the table of unrequested additions are in `backward-audit.md`. A full audit was also done on the first build, and its identifiers are preserved.
+**Method.** Every implemented screen and meaningful control was traced back to the requirement that supports it, the model element it touches, and a classification: **Required** (a source asks for it), **Supporting UI** (needed to make something required usable, specifics are the tool's), **Demo-only** (exists to demonstrate criteria), or **Unapproved addition** (nobody asked for it). The complete 94-row audit (`B-01` to `B-94`) and the table of unrequested additions are in `backward-audit.md`. A full audit was also done on the first build, and its identifiers are preserved.
 
-**Totals across all 88 audited elements:** 24 Required, 36 Supporting UI, 9 Demo-only, 19 Unapproved additions. (Counted from the rows of `backward-audit.md`; one Demo-only row, B-71, describes an element that was *removed* from the code.) The classification of a row is a judgement, and several "Required" rows contain a smaller unrequested detail that is noted in the assumption column.
+**Totals across all 94 audited elements:** 30 Required, 36 Supporting UI, 9 Demo-only, 19 Unapproved additions. (Counted from the rows of `backward-audit.md`; one Demo-only row, B-71, describes an element that was *removed* from the code.) The classification of a row is a judgement, and several "Required" rows contain a smaller unrequested detail that is noted in the assumption column.
 
 **Business-relevant elements (extract; the full table is in `backward-audit.md`)**
 
 | Screen | Interface Element | Requirement / AC | Model Element | Classification | Assumption Introduced | Decision and Reason |
 |---|---|---|---|---|---|---|
 | All | Role switcher (demo panel) | No business requirement; demo utility | `AppState.role` | Demo-only | One prototype can simulate three roles without authentication | Retain for testing only; not an access-control design |
-| All | Simulation clock and +120 s / +15 min controls | Supports US1-AC9/AC10, US10-AC4 | `clock` (EXT) | Demo-only | Time failures reproducible without waiting | Retain for demonstration; not an employee capability |
-| All | Notification bell (extra kinds beyond the 15-minute alert) | US10-AC4 only | `notifications` (EXT) | Unapproved addition (the extra kinds) | Staff want pushed notices | Retain as demo support; only AC4 is required |
+| All | Simulation clock and +120 s / +15 min / +2 h controls | Supports US1-AC9/AC10, US10-AC4 | `clock` (EXT) | Demo-only | Time failures reproducible without waiting | Retain for demonstration; not an employee capability |
+| All | Notification bell (extra kinds beyond the unacknowledged-manifest alert) | US10-AC4 only | `notifications` (EXT) | Unapproved addition (the extra kinds) | Staff want pushed notices | Retain as demo support; only AC4 is required |
 | Overview | Five count tiles with the tool's definitions | Loosely O1, O3 | derived | Supporting UI | "Readiness issues" = not ready + unnamed (excludes pending) | Retain; state definitions. There is **no** readiness percentage |
 | Readiness | Search and filter chips | None (proposed usability) | none | Supporting UI | Staff scan long lists | Retain; not a business requirement |
 | Readiness | Name this place (creates a Participant) | AC4 lists and counts only | `Participant` | Unapproved addition | Staff may create participants with only a name | Retain; flag in defense |
 | Readiness | Date-of-birth change guard | C2, no manual safety override | `Waiver.waiver_status` | Unapproved addition (safety) | Changing a DOB must not drop guardian consent | Retain; needs team ruling |
 | Waiver Review | Reviewer form with editable interface fields | AC8, AC10, AC11; section 6(c) | interface fields | Required | Fields editable on purpose to show mismatches | Retain |
 | Waiver Review | Persisted review history and activity log | Prompt asked for "history or current details"; dictionary says history is not kept | `ReviewAttempt` (EXT) | Unapproved addition | History is kept, contradicting the dictionary | Retain or propose as extension |
-| Reservations | Payment badge (Paid in Full, Balance Owed, Invoiced, Payment Status Unknown) | US13-AC1 to AC5 | `Booking.payment_status` via one mapping | Required | Refund pending reads Paid in Full (unconfirmed with Tom); refunded/credited fall to Unknown | Retain; validate |
+| Reservations | Payment badge (Paid in Full, Balance Owed, Invoiced, Payment Status Unknown) | US13-AC1 to AC4 and AC6 | `Booking.payment_status` via one mapping | Required | Refund pending reads Paid in Full (unconfirmed with Tom); refunded/credited fall to Unknown | Retain; validate |
 | Reservations | Payment filter chips (no refund chip) | None | derived | Supporting UI | Counts must not reveal a refund | Retain |
 | Reservations | Record balance payment | US13-AC2; W6, W24 | `payment_status` to paid | Required | Staff record after outside confirmation | Retain |
-| Reservations | Correct payment status form | US13-AC6 | `payment_status` (write) | Required (capability) | Any reservations staff, four statuses, no approval, no reason | Retain; approval is an open question |
-| Reservations | Payment status history list | AC6 requires keeping, not displaying | `PaymentCorrection` (EXT, not in M2) | Unapproved addition | All reservations staff may read history, with refund masked | Retain; revise after access decision |
-| Reservations | Unknown blocks boarding | AC5 says show and confirm, not block | derived | Unapproved addition | Unknown payment must stop check-in | Retain; revise after OQ-15 |
+| Reservations | Correct payment status form | US13-AC5 | `payment_status` (write) | Required (capability) | Any reservations staff, four statuses, no approval, no reason | Retain; approval is an open question |
+| Reservations | Payment status history list | AC5 requires keeping, not displaying | `PaymentCorrection` (EXT, not in M2) | Unapproved addition | All reservations staff may read history, with refund masked | Retain; revise after access decision |
+| Reservations | Unknown blocks boarding | AC6 says show and confirm, not block | derived | Unapproved addition | Unknown payment must stop check-in | Retain; revise after OQ-15 |
 | Reservations | Check in group + `checked_in_at` | AC2 says "cleared to board" only | `Booking.checked_in_at` (EXT) | Unapproved addition | BRAT stores a check-in result | Retain for demo; propose or remove |
 | Reservations | Internal note; hidden `office_exception_note` | US10-AC6 (internal notes); brief | `internal_note`, `office_exception_note` (EXT) | Unapproved addition | Extra fields exist to prove exclusion / keep refund data off-screen | Retain as fixtures |
 | Manifest | Whitelist guide projection (six fields) | US10-AC6, E18 | `ManifestSnapshot` (EXT) | Required | Guide data is a separate structure | Retain |
 | Manifest | Medical note field | US10 story names medical notes; dictionary has no field | `Participant.medical_note` (EXT) | Unapproved addition | Free-text note | Retain; open question |
 | Manifest | Stored manifest content and offline cache | Dictionary: "only the number is stored" | `manifestSnapshots`, `deviceCache` (EXT) | Unapproved addition | Overrides a stated model limit | Retain; propose extension |
-| Monitoring | Four ack states, recorded handoff incidents | US10-AC4, AC5, AC7 | `Departure.manifest_*`, `handoffIncidents` (EXT) | Required | Precedence rule: after 15 min "Not acknowledged" beats "Older acknowledged" | Retain |
+| Monitoring | Acknowledgement deadline = scheduled departure start; tile "Departure has not left yet"; "Departure leaves" row | **US10-AC4** ("before the departure leaves") | `Departure.start_at`, `manifest_ack_version` | Required | The scheduled start is when the departure "leaves"; a version issued after it is already late; no earlier warning | Retain; confirm with Maya |
+| Monitoring | Four ack states, recorded handoff incidents | US10-AC4, AC5, AC7 | `Departure.manifest_*`, `handoffIncidents` (EXT) | Required | Precedence rule: after the departure time "Not acknowledged" beats "Older acknowledged" | Retain |
 
 ---
 
@@ -279,11 +241,11 @@ All of the following are present in the delivered application. None was added to
 6. **Validation:** yes, the team (data model owner).
 
 ### 3. Payment correction history screen and the `PaymentCorrection` structure (origin: Revision)
-1. **What the AI added:** AC6 requires the earlier status, new status, who and when to be *kept*. The AI also invented a persistent structure for it and a screen that lists it to every reservations user, newest first.
-2. **Requested by BRAT?** The *record* is requested by the revised US13-AC6. The structure and the screen are not. The M2 model has no element for it (traceability: "none yet").
+1. **What the AI added:** AC5 requires the earlier status, new status, who and when to be *kept*. The AI also invented a persistent structure for it and a screen that lists it to every reservations user, newest first.
+2. **Requested by BRAT?** The *record* is requested by the revised US13-AC5. The structure and the screen are not. The M2 model has no element for it (traceability: "none yet").
 3. **Assumption:** any reservations staff member may read history; history belongs in its own entity; the desk-visible labels mask office-held statuses.
 4. **Decision:** *Accept the record, revise the screen.* Propose the entity formally; decide who may read raw history.
-5. **Why reasonable:** the record satisfies AC6; limiting display to the desk-safe labels avoids exposing a refund through history.
+5. **Why reasonable:** the record satisfies AC5; limiting display to the desk-safe labels avoids exposing a refund through history.
 6. **Validation:** yes, Maya (who processes payments, who may read raw history) and Tom (refund visibility).
 
 ### 4. Hidden `office_exception_note` field (origin: Revision)
@@ -296,7 +258,7 @@ All of the following are present in the delivered application. None was added to
 
 ### 5. Unknown payment status blocks boarding (origin: Implementation)
 1. **What the AI added:** a booking with an unknown payment status cannot be checked in.
-2. **Requested by BRAT?** No. US13-AC5 says to show "payment status unknown" and tell staff to confirm it; it does not say to block.
+2. **Requested by BRAT?** No. US13-AC6 says to show "payment status unknown" and tell staff to confirm it; it does not say to block.
 3. **Assumption:** an unconfirmed payment must stop boarding. This is payment policy, which OQ-15 says nobody has defined.
 4. **Decision:** *Revise* after the policy is known.
 5. **Why reasonable:** it is the conservative default and never defaults to paid; but it is still invented policy.
@@ -353,11 +315,9 @@ All of the following are present in the delivered application. None was added to
 | **Which roles may inspect raw historical payment status** | Undecided. The prototype shows desk-safe labels to Reservations Staff only; no approval hierarchy was invented. A raw value (such as an earlier refund-pending) is stored but displayed nowhere |
 | **Who may correct payment status** | The prototype allows only the Reservations Staff persona. Whether Maya may is unknown |
 | **`refunded` and `credited`** | In the dictionary enumeration, absent from the revised mapping. They display as Payment Status Unknown; the team must decide |
-| **SI-4 answer 19** (cited by revised US13) | Its text is not in the supplied documents; not independently verifiable here |
-| **120-second review limit** (A2) | Team proposal, no stakeholder source |
-| **15-minute acknowledgement limit** (A3) | Team proposal, no stakeholder source |
-| **US1 and US10 AC1-AC3** | Original Milestone 1 text unavailable; not evaluated |
-| **Simulated connectivity and roles** | Prototype-only; the route guard is client-side, not authorization |
+| **SI-4 answer 19** (cited by US13 criterion 5) | Quoted in the rough draft (Keisha: "What I can't do is open a booking afterwards and see that it was touched at all"); the transcript itself was not read |
+| **120-second review limit** (A2) | Team proposal, partly validated with Keisha (SI-4, answer 22); stays a proposal |
+| **US10-AC4 timing** | Implemented as the departure's scheduled start (A3 reworded). No earlier warning exists; whether Maya wants one is open || **Simulated connectivity and roles** | Prototype-only; the route guard is client-side, not authorization |
 | **Unknown payment blocks boarding** | AI-added policy (7.6, item 5) |
 | **Payment corrections do not create a manifest version** | Implementation decision, documented and tested; not an approved rule |
 | **Data held in the browser only** | No sharing, no backup, no concurrency |
@@ -367,9 +327,9 @@ All of the following are present in the delivered application. None was added to
 
 ## 7.8 Conclusion
 
-The prototype demonstrates, on one shared dataset, that participant readiness (US1), the guide manifest (US10) and the check-in payment display (US13) can be connected without letting payment override safety and without letting payment or refund data reach the lead guide. Of the 19 acceptance criteria whose text is available, 17 were rated Met and 2 Partly Met; none is Missing. 6 criteria (AC1-AC3 of US1 and of US10) are pending source verification, so neither of those stories is fully verified. The two Partly Met results come from a wording conflict in the sources (US1-AC11) and from the system observing acknowledgement rather than delivery (US10-AC7).
+The prototype demonstrates, on one shared dataset, that participant readiness (US1), the guide manifest (US10) and the check-in payment display (US13) can be connected without letting payment override safety and without letting payment or refund data reach the lead guide. All 25 acceptance criteria were evaluated: 23 were rated Met and 2 Partly Met; none is Missing. The two Partly Met results are a wording difference (US1-AC11: the criterion says "unverified", the prototype shows not ready with the specific gap) and the system observing acknowledgement rather than delivery (US10-AC7). US10-AC4 was a genuine functional gap in the first revision and has been fixed. No rating has been reviewed by a human.
 
-The revised US13 was applied: stored payment status is now separate from the check-in display, a refund-pending booking reads "Paid in Full" with no refund trace on any check-in screen (checked in the rendered page and its HTML), and corrections are recorded with the earlier status, new status, the responsible staff member and the time. The backward audit found 19 unapproved additions among 88 elements, including a check-in record the model does not contain, a persisted review history the dictionary says is not kept, an invented payment-correction entity and an unrequested policy that unknown payment blocks boarding. Before production development the team should validate with Tom that a refund-pending booking reads "paid in full" at the desk, ask Maya who processes payments and who may read raw payment history, decide whether `PaymentCorrection` and a check-in record belong in the model, recover the Milestone 1 criteria, and confirm the 120-second and 15-minute thresholds with stakeholders.
+The revised US13 was applied: stored payment status is now separate from the check-in display, a refund-pending booking reads "Paid in Full" with no refund trace on any check-in screen (checked in the rendered page and its HTML), and corrections are recorded with the earlier status, new status, the responsible staff member and the time. The backward audit found 19 unapproved additions among 94 elements, including a check-in record the model does not contain, a persisted review history the dictionary says is not kept, an invented payment-correction entity and an unrequested policy that unknown payment blocks boarding. Before production development the team should validate with Tom that a refund-pending booking reads "paid in full" at the desk, ask Maya who processes payments and who may read raw payment history, decide whether `PaymentCorrection` and a check-in record belong in the model, ask Maya whether she wants an earlier warning than the departure start, and confirm the 120-second review window with stakeholders.
 
 ---
 

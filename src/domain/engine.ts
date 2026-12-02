@@ -6,7 +6,7 @@ import type {
   AppNotification, AppState, Booking, NotificationKind, PaymentCorrection, PaymentStatus, ReviewAttempt, Role, Waiver,
 } from './types'
 import { CURRENT_WAIVER_VERSION, computeDepartureReadiness, computeParticipantReadiness, latestAttempt, latestWaiver, parseWaiverStatus } from './readiness'
-import { MANIFEST_ACK_MINUTES, REVIEW_DEADLINE_SECONDS, addSeconds, fmtTime, ms } from './time'
+import { REVIEW_DEADLINE_SECONDS, addSeconds, fmtTime, ms } from './time'
 import { draftManifest, latestSnapshot, ackDeadline } from './manifest'
 import { DESK_CORRECTABLE, checkinDisplay, parsePaymentStatus, paymentView } from './payments'
 import { PERSONAS } from './roles'
@@ -44,7 +44,7 @@ export function settle(s: AppState): void {
     }
   }
 
-  // US10-AC4: latest manifest version not acknowledged within 15 minutes => Operations Manager notified.
+  // US10-AC4: latest manifest version not acknowledged before the departure leaves => Operations Manager notified.
   for (const d of s.departures) {
     if (d.manifest_version === null || d.manifest_ack_version === d.manifest_version) continue
     if (d.status === 'Completed' || d.status === 'Cancelled') continue
@@ -53,7 +53,7 @@ export function settle(s: AppState): void {
     if (now >= ms(deadline)) {
       const lead = s.staff.find((x) => x.staff_id === s.assignments.find((a) => a.departure_id === d.departure_id && a.role_type === 'lead')?.staff_id)
       notifyKind(s, 'manifest_unacknowledged', 'ops',
-        `${d.departure_id} ${d.activity_name}: manifest version ${d.manifest_version} issued ${fmtTime(d.manifest_issued_at)} has not been acknowledged by ${lead?.name ?? 'the lead guide'} within ${MANIFEST_ACK_MINUTES} minutes.`,
+        `${d.departure_id} ${d.activity_name}: manifest version ${d.manifest_version} issued ${fmtTime(d.manifest_issued_at)} was not acknowledged by ${lead?.name ?? 'the lead guide'} before the scheduled departure at ${fmtTime(d.start_at)}.`,
         { id: `unack-${d.departure_id}-v${d.manifest_version}`, departure_id: d.departure_id })
     }
   }
@@ -384,7 +384,7 @@ export function recordBalancePayment(state: AppState, bookingId: string): Out<{ 
 }
 
 /**
- * US13-AC6: correct a booking's stored payment status. A history record is written only when the
+ * US13-AC5: correct a booking's stored payment status. A history record is written only when the
  * change is actually saved. The previous STORED value is kept, so an office-held value such as
  * refund_pending survives in history even though the desk only ever saw "Paid in Full".
  */

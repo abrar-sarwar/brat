@@ -9,9 +9,9 @@ To check, with a small working model, whether three Milestone 2 user stories hol
 ## Selected user stories
 | ID | Story (M2 wording) | Objective | Status of its criteria |
 |---|---|---|---|
-| **US1** | Reservations staff identify missing or unverified participant information before departure, so they can follow up and prevent delays. | O1 | AC4–AC12 evaluated. **AC1–AC3 pending source verification.** |
-| **US10** | Lead guide gets the current manifest (waiver status, medical notes, late changes) with a version number and a record of receipt, even with no signal. | O3 | AC4–AC7 evaluated. **AC1–AC3 pending source verification.** |
-| **US13** (revised) | Reservations staff see each booking's payment status at check-in, so that they collect any balance before the group boards. | O7 (proposed) | AC1–AC6 evaluated. |
+| **US1** | Reservations staff identify missing or unverified participant information before departure, so they can follow up and prevent delays. | O1 | AC1–AC12 evaluated against the rough draft's Section 4 (11 Met, 1 Partly Met). |
+| **US10** | Lead guide gets the current manifest (waiver status, medical notes, late changes) with a version number and a record of receipt, even with no signal. | O3 | AC1–AC7 evaluated (6 Met, 1 Partly Met: AC7). |
+| **US13** (revised) | Reservations staff see each booking's payment status at check-in, so that they collect any balance before the group boards. | O7 | AC1–AC6 evaluated. |
 
 ## Stakeholders (as simulated)
 | Persona | Role in the prototype | Source |
@@ -27,7 +27,7 @@ To check, with a small working model, whether three Milestone 2 user stories hol
 **Out (and not claimed):** the office exception record where refunds are handled (W24), guide qualifications (US5), scheduling conflicts (US6), equipment and vehicles (US8), approved exceptions (US12, US14), departure outcomes and go/no-go decisions (US15, `DepartureDecision`), real authentication, a payment gateway, SMS/e-mail/push, a backend. A fully "ready" roster is therefore **not** departure authorisation, and the UI says so.
 
 ## Prototype limitations
-See `docs/assumptions-and-limitations.md`. Headlines: simulated roles, connectivity, clock and notifications; fixture data; LocalStorage only; the guide projection shows intended visibility, not production authorization; 120 s and 15 min are proposed design values, not stakeholder policy.
+See `docs/assumptions-and-limitations.md`. Headlines: simulated roles, connectivity, clock and notifications; fixture data; LocalStorage only; the guide projection shows intended visibility, not production authorization; the 120 s review window is a proposed design value, not stakeholder policy.
 
 ## Screens
 | # | Screen (route) | Roles | Supports |

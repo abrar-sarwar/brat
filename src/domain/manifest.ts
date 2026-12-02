@@ -2,7 +2,7 @@ import type {
   AppState, Departure, GuideManifestEntry, GuideWaiverLabel, LateChange, ManifestSnapshot, ParticipantReadiness,
 } from './types'
 import { computeDepartureReadiness } from './readiness'
-import { MANIFEST_ACK_MINUTES, addMinutes, ms } from './time'
+import { ms } from './time'
 
 function guideWaiverLabel(r: ParticipantReadiness): GuideWaiverLabel {
   const code = r.issues.find((i) => i.category === 'waiver')?.code
@@ -97,8 +97,14 @@ export const ACK_LABEL: Record<AckState, string> = {
   older_acknowledged: 'Older version acknowledged',
 }
 
+/**
+ * US10-AC4 (final wording): a version must be acknowledged BEFORE THE DEPARTURE LEAVES. The deadline is the
+ * departure's scheduled start. A version issued after the scheduled start is already late, so its deadline is
+ * the moment it was issued. (Replaces the superseded fixed 15-minute window, assumption A3.)
+ */
 export function ackDeadline(d: Departure): string | null {
-  return d.manifest_issued_at ? addMinutes(d.manifest_issued_at, MANIFEST_ACK_MINUTES) : null
+  if (!d.manifest_issued_at) return null
+  return ms(d.manifest_issued_at) > ms(d.start_at) ? d.manifest_issued_at : d.start_at
 }
 
 /**

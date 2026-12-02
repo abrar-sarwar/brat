@@ -202,7 +202,7 @@ export interface AckLogEntry {
 }
 
 /**
- * EXT (proposed, not in the M2 ERD): one saved change to Booking.payment_status (US13-AC6).
+ * EXT (proposed, not in the M2 ERD): one saved change to Booking.payment_status (US13-AC5).
  * previous_status/new_status hold the STORED values (which may be office-held, e.g. refund_pending),
  * so any screen showing them must go through deskHistoryLabel().
  */
@@ -238,7 +238,7 @@ export interface AppState {
   deviceCache: Record<string, ManifestSnapshot>
   pendingAcks: PendingAck[]
   ackLog: AckLogEntry[]
-  /** EXT: payment status change history (US13-AC6). */
+  /** EXT: payment status change history (US13-AC5). */
   paymentCorrections: PaymentCorrection[]
   notifications: AppNotification[]
   handoffIncidents: HandoffIncident[]

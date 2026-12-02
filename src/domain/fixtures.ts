@@ -189,13 +189,9 @@ export function createInitialState(): AppState {
   snap(A, 1, '2026-07-12T05:50:00.000Z')
   setDep(A, 1, '2026-07-12T05:50:00.000Z', 1, '2026-07-12T05:58:00.000Z')
 
-  // B: version 1 issued 06:00, never acknowledged => not acknowledged at the start
+  // B: version 1 issued 06:00, not yet acknowledged; the departure (09:15) has not left, so it is awaiting
   snap(B, 1, '2026-07-12T06:00:00.000Z')
   setDep(B, 1, '2026-07-12T06:00:00.000Z', null, null)
-  state.notifications.push({
-    id: `unack-${B}-v1`, at: '2026-07-12T06:15:00.000Z', audience: 'ops', kind: 'manifest_unacknowledged', departure_id: B, read: false,
-    text: `${B} Guided Kayaking: manifest version 1 issued 6:00 AM has not been acknowledged by Marcus Webb within 15 minutes.`,
-  })
 
   // C: v1 -> v2 (acknowledged) -> v3 (awaiting). The phone cache holds v2 (offline snapshot scenario)
   const cLast = participants.find((p) => p.name === 'Nadia Quinn')!.participant_id

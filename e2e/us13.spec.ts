@@ -35,7 +35,7 @@ test.describe('US13 revised: rendered check-in interface', () => {
     for (const bad of [/payment/i, /refund/i, /paid/i, /balance/i, /invoice/i, /BRAT-\d+/, /\$\d/]) expect(body).not.toMatch(bad)
   })
 
-  test('AC1/AC2/AC3/AC5: paid, balance owed, invoiced and unknown display', async ({ page }) => {
+  test('AC1/AC2/AC3/AC6: paid, balance owed, invoiced and unknown display', async ({ page }) => {
     await fresh(page, '/reservations?departure=D-4478')
     await expect(page.getByTestId('booking-BRAT-260101')).toContainText('Paid in Full')
     await expect(page.getByTestId('booking-BRAT-260145')).toContainText('Balance Owed')
@@ -51,7 +51,7 @@ test.describe('US13 revised: rendered check-in interface', () => {
     await expect(page.getByRole('dialog').getByText('Not cleared to board')).toBeVisible()
   })
 
-  test('AC6: corrections are recorded with staff, time and earlier status; cancel records nothing; persists across reload', async ({ page }) => {
+  test('AC5: corrections are recorded with staff, time and earlier status; cancel records nothing; persists across reload', async ({ page }) => {
     await fresh(page, '/reservations?departure=D-4478&booking=BRAT-260145')
     const dlg = page.getByRole('dialog')
     await dlg.getByRole('button', { name: 'Correct payment status' }).click()
@@ -91,7 +91,7 @@ test.describe('US13 revised: rendered check-in interface', () => {
     expect(await page.locator('body').innerText()).not.toMatch(/payment|paid|balance|refund|Keisha/i)
   })
 
-  test('AC6: history of a refund-pending booking never reveals the hidden status at the desk', async ({ page }) => {
+  test('AC5: history of a refund-pending booking never reveals the hidden status at the desk', async ({ page }) => {
     await fresh(page, '/reservations?departure=D-4478&booking=BRAT-260230')
     const dlg = page.getByRole('dialog')
     await dlg.getByRole('button', { name: 'Correct payment status' }).click()

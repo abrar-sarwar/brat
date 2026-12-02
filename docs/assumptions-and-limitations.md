@@ -7,7 +7,7 @@ Status words: **Proposed** = team/tool design choice, not stakeholder-confirmed.
 | # | Assumption | Source | Effect in the prototype | Validate with |
 |---|---|---|---|---|
 | A2 | **120-second waiver review window.** No usable response in 120 s means the participant is unverified; a late response cannot clear them | M2 A2: "Proposed by the team. No interviewee gave this number" | `REVIEW_DEADLINE_SECONDS = 120` in `src/domain/time.ts`. If the real wait is longer, check-in will see false "unverified" flags | Keisha Williams and check-in staff |
-| A3 | **15-minute manifest acknowledgement window** | M2 A3: "Proposed by the team. Jake and Dr. Walsh… gave no time limit" | `MANIFEST_ACK_MINUTES = 15`. May fire on trips that are fine if put-ins have no signal | Jake Morrison, Maya Chen |
+| A3 | **Reworded.** M2's 15-minute acknowledgement window was disproved on Dec 1 (SI-3 answer 14, SI-2 answer 19); the final US10 criterion 4 says acknowledge **before the departure leaves** | Draft change M3-3 and assumption A3 | **Implemented in this revision**: the deadline is the departure's scheduled start (`ackDeadline` in `src/domain/manifest.ts`); the 15-minute constant was removed. No earlier warning exists, and a version issued after the scheduled start is late immediately | Jake Morrison, Maya Chen |
 | A4 | One departure can need up to 32 reviews and Reservations can handle that | M2 A4: partly evidenced (D-12) | Not modelled (no reviewer capacity) | Keisha Williams |
 
 ## B. Open business questions (not decided by the prototype)
@@ -28,7 +28,7 @@ Status words: **Proposed** = team/tool design choice, not stakeholder-confirmed.
 
 ## C. Missing source material
 
-* **US1 AC1–AC3 and US10 AC1–AC3** were "retained from Milestone 1" and are not reproduced in the supplied M2 report. They were **not implemented or evaluated**. US1 and US10 are therefore **not** fully verified (forward audit).
+* **US1 and US10 criteria 1–3** are read from Section 4 of the rough draft and rated in the forward audit. The draft may still change.
 * The M1 document, the interview transcripts and the case documents were not supplied. Evidence IDs were checked against M2's own citations only (traceability §3).
 * **Wording conflict:** M2 US1-AC11 says "remains unverified"; M2 §6(d) and the task say "uncleared" (forward audit, AC11).
 * **M2 inconsistency:** E18 is listed as supporting US10 while US13 also cites it.

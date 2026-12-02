@@ -80,8 +80,11 @@ test.describe('Connected demonstration scenario', () => {
     await go(page, '/monitoring?departure=D-4471')
     await expect(page.getByTestId('mon-D-4471')).toContainText('Older version acknowledged')
 
-    // 15 minutes later Operations is told
+    // US10-AC4: 15 minutes later nothing changes (the old fixed window is gone) ...
     await demoButton(page, '+15 minutes')
+    await expect(page.getByTestId('mon-D-4471')).toContainText('Older version acknowledged')
+    // ... but once the 8:30 departure time passes without an acknowledgement, Operations is told
+    await demoButton(page, '+2 hours')
     await expect(page.getByTestId('mon-D-4471')).toContainText('Not acknowledged')
     await page.keyboard.press('Escape') // close the departure panel opened by the deep link
     await expect(page.getByRole('dialog')).toHaveCount(0)

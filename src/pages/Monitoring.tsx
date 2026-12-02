@@ -25,9 +25,9 @@ export default function Monitoring() {
       <PageHeader title="Manifest Monitoring" description="See which lead guides have acknowledged the latest manifest version, and which departures left without it. Notifications are in-app only." />
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Acknowledgement summary">
         <Stat label="Acknowledged" value={count('acknowledged')} tone="green" hint="Latest version confirmed" />
-        <Stat label="Awaiting acknowledgement" value={count('awaiting')} tone="amber" hint="Within the 15-minute window" />
+        <Stat label="Awaiting acknowledgement" value={count('awaiting')} tone="amber" hint="Departure has not left yet" />
         <Stat label="Older version acknowledged" value={count('older_acknowledged')} tone="amber" hint="Latest still unconfirmed" />
-        <Stat label="Not acknowledged" value={count('not_acknowledged')} tone="red" hint="Window passed" />
+        <Stat label="Not acknowledged" value={count('not_acknowledged')} tone="red" hint="Departure time passed" />
       </section>
 
       <Card>
@@ -78,7 +78,7 @@ export default function Monitoring() {
         </Card>
         <Card>
           <CardHeader title="Operations notifications" description="In-app only. No SMS, email or push is assumed." />
-          {app.notifications.filter((n) => n.audience === 'ops').length === 0 ? <EmptyState title="No notifications">Advance the simulation clock by 15 minutes to see an unacknowledged-manifest notice.</EmptyState> : (
+          {app.notifications.filter((n) => n.audience === 'ops').length === 0 ? <EmptyState title="No notifications">Advance the simulation clock to a departure's start time to see an unacknowledged-manifest notice.</EmptyState> : (
             <ul className="scroll-thin max-h-[320px] divide-y divide-line overflow-y-auto">
               {app.notifications.filter((n) => n.audience === 'ops').map((n) => (
                 <li key={n.id}><button type="button" onClick={() => n.departure_id && select(n.departure_id)} className="block w-full px-4 py-3 text-left hover:bg-canvas/70"><div className="text-[13.5px]">{n.text}</div><div className="mt-0.5 text-[12px] text-muted">{fmtDateTime(n.at)}</div></button></li>
@@ -109,11 +109,11 @@ function DepartureDrawer({ id, onClose }: { id: string | null; onClose: () => vo
               <DefList items={[
                 { k: 'Latest issued', v: d.manifest_version ? `Version ${d.manifest_version} · ${fmtDateTime(d.manifest_issued_at)}` : 'None' },
                 { k: 'Acknowledged', v: d.manifest_ack_version ? `Version ${d.manifest_ack_version} · ${fmtDateTime(d.manifest_ack_at)}` : 'None' },
-                { k: 'Window ends', v: d.manifest_issued_at ? fmtTime(ackDeadline(d)) : '—' },
+                { k: 'Departure leaves', v: d.manifest_issued_at ? fmtTime(ackDeadline(d)) : '—' },
                 { k: 'Elapsed', v: d.manifest_issued_at ? fmtElapsed(d.manifest_issued_at, app.clock.now) : '—' },
               ]} />
               {st === 'older_acknowledged' && <div className="mt-3"><Callout tone="amber">An earlier version was acknowledged. That does not count for version {d.manifest_version}.</Callout></div>}
-              {st === 'not_acknowledged' && <div className="mt-3"><Callout tone="red">The acknowledgement window has passed. The guide may be working from an outdated list.</Callout></div>}
+              {st === 'not_acknowledged' && <div className="mt-3"><Callout tone="red">The departure time has passed without an acknowledgement of the latest version. The guide may be working from an outdated list.</Callout></div>}
             </Section>
             {incident && <Section title="Recorded incident"><Callout tone="red" icon={<Siren className="size-4" />} title="Missed handoff">{incident.text} Recorded {fmtDateTime(incident.recorded_at)}.</Callout></Section>}
             <Section title="Manifest versions">

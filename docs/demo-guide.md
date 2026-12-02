@@ -4,7 +4,7 @@
 **Starting role:** Keisha Williams (Reservations Staff). **Main departure:** `D-4471` Whitewater Rafting (lead guide Jake Morrison).
 Seeded review `R-1042` (Hana Kim, paper waiver) opens at 6:30:00 with a 6:32:00 deadline, so keep the clock paused until step 6.
 
-Shot numbers in the first column set below are from the superseded first build (`docs/initial-build/screenshots/`). Current figures are in `docs/milestone3/screenshots/` and listed in `docs/milestone3/screenshot-index.md`. Steps 15 to 15c were updated for the revised US13.
+The 'Shot' column in this table uses the numbering of the superseded first build (`docs/initial-build/screenshots/`). Current figures (8) are in `docs/milestone3/screenshots/`, listed in `docs/milestone3/screenshot-index.md`. Steps 15 to 15c were updated for the revised US13, whose criteria follow the final numbering: AC5 correction history, AC6 payment status unknown.
 
 | # | Do | Expect | Criteria | Shot |
 |---|---|---|---|---|
@@ -22,16 +22,16 @@ Shot numbers in the first column set below are from the superseded first build (
 | 12 | Sidebar → *Reservations & Check-in*, open **BRAT-251203**. | **Balance Owed** $316.00, boarding "Not cleared". | **US13-AC2** | 10 |
 | 13 | Click **Check in group**. | Red "Check-in blocked: Balance owed…". | US13-AC2 | |
 | 14 | **Record balance payment → Confirm payment received.** | Status **Paid in Full**. Check in again: still blocked ("2 not cleared") because payment never overrides participant safety. | US13-AC2, C3 | 11 |
-| 15 | Switch departure to **D-4478** (Kayaking). Open each booking. | Paid in Full (no step); Balance Owed; **Invoiced** (never paid/balance); BRAT-260230 reads **Paid in Full**, identical to an ordinary paid booking, with no refund badge, filter or note; **Payment Status Unknown** (blank, never defaulted to paid, with "Confirm it with the organiser"). | **US13-AC1 to AC5** | Fig 7 to 11 |
-| 15a | Open **BRAT-260145**, press **Correct payment status**, choose *Paid in Full*, press **Cancel**. | No history appears; nothing changed. | **US13-AC6** | |
-| 15b | Press **Correct payment status** again, choose *Paid in Full*, **Save correction**. | Toast; status Paid in Full; *Payment status history* shows "Deposit Recorded to Paid in Full, corrected by Keisha Williams" and the time. Correct again to *Balance Due*: two entries, newest first. Reload the page: both remain. | **US13-AC6** | Fig 12, 13 |
-| 15c | Role **Jake** → manifest for D-4478. | Nothing about payment, refund or the correction appears; no new manifest version was created by payment changes. | **US13-AC4, US10-AC6** | Fig 14 |
+| 15 | Switch departure to **D-4478** (Kayaking). Open each booking. | Paid in Full (no step); Balance Owed; **Invoiced** (never paid/balance); BRAT-260230 reads **Paid in Full**, identical to an ordinary paid booking, with no refund badge, filter or note; **Payment Status Unknown** (blank, never defaulted to paid, with "Confirm it with the organiser"). | **US13-AC1 to AC4, AC6** | Fig 3 to 5 |
+| 15a | Open **BRAT-260145**, press **Correct payment status**, choose *Paid in Full*, press **Cancel**. | No history appears; nothing changed. | **US13-AC5** | |
+| 15b | Press **Correct payment status** again, choose *Paid in Full*, **Save correction**. | Toast; status Paid in Full; *Payment status history* shows "Deposit Recorded to Paid in Full, corrected by Keisha Williams" and the time. Correct again to *Balance Due*: two entries, newest first. Reload the page: both remain. | **US13-AC5** | Fig 6 |
+| 15c | Role **Jake** → manifest for D-4478. | Nothing about payment, refund or the correction appears; no new manifest version was created by payment changes. | **US13-AC4, US10-AC6** | Fig 7 |
 | 16 | Departures → D-4471 → **Manifest** tab → **Issue manifest v2**. | "Manifest version 2 issued", awaiting acknowledgement; changes since v1 listed. | US10 | |
 | 17 | Demo panel → role **Jake**. Resize to phone width (390 px) if you like. | Manifest Version 2, "Awaiting acknowledgement". No payment, balance, refund or booking reference anywhere on the page. | **US10-AC6** | 12, 13 |
 | 18 | Tap **Acknowledge Manifest Version 2**. | "You acknowledged Version 2" confirmation. | US10 | |
 | 19 | Demo panel → **Go offline**. | "Offline snapshot. It may not be current." Version 2 "saved on this phone"; status "unavailable offline". Acknowledging offline says it is saved on the phone and **not** received by operations. **Restore**. | US10 offline | 14 |
 | 20 | Role **Keisha** → D-4471 Manifest → demo panel **Issue next version (adds a late change)** → **Simulate acknowledgement of older version**. | v3 issued; the older ack arrives; latest v3 **still not acknowledged**. | **US10-AC5** | |
-| 21 | Role **Maya** → Manifest Monitoring. Demo panel → **+15 minutes**. | D-4471 row: v3 issued / v2 acknowledged → **Not acknowledged**; bell shows the unacknowledged notice; row opens the departure panel. D-4466 shows the recorded **missed handoff**. | **US10-AC4, AC7** | 15 |
+| 21 | Role **Maya** → Manifest Monitoring. Demo panel → **+15 minutes** (nothing changes: the departure has not left), then **+2 hours** (past D-4471's 8:30 AM departure time). | D-4471 row: v3 issued / v2 acknowledged → **Not acknowledged**; panel shows "Departure leaves 8:30 AM"; bell shows the unacknowledged notice. D-4466 shows the recorded **missed handoff**. | **US10-AC4, AC7** | Fig 8 |
 | 22 | Role **Jake** → **Acknowledge Manifest Version 3**. | "You acknowledged Version 3". | US10-AC5 | 16 |
 | 23 | Role **Maya** → Monitoring. | D-4471 row **Acknowledged**, version 3 / version 3. | US10 | |
 | 24 | *(Optional AC7 live)* Demo panel, target `D-4485`, **Simulate departure event**. | Latest v3 was never acknowledged: a handoff incident is recorded and shown to Maya. | **US10-AC7** | |

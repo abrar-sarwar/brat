@@ -42,7 +42,7 @@ export function ManifestPanel({ departureId }: { departureId: string }) {
                 { k: 'Latest version', v: `Version ${d.manifest_version} · issued ${fmtDateTime(d.manifest_issued_at)}` },
                 { k: 'Acknowledged version', v: d.manifest_ack_version ? `Version ${d.manifest_ack_version} · ${fmtDateTime(d.manifest_ack_at)}` : 'None' },
                 { k: 'Status', v: <AckBadge state={st} version={d.manifest_version} /> },
-                { k: 'Acknowledgement window', v: d.manifest_issued_at ? `Until ${fmtTime(ackDeadline(d))} (15 min, proposed)` : '—' },
+                { k: 'Acknowledge before', v: d.manifest_issued_at ? `${fmtTime(ackDeadline(d))} (departure leaves)` : '—' },
                 { k: 'Elapsed since issue', v: d.manifest_issued_at ? fmtElapsed(d.manifest_issued_at, app.clock.now) : '—' },
               ]} />
             )}

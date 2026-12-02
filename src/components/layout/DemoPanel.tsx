@@ -20,7 +20,7 @@ const STEPS: { role: Role; to: string; text: string; ac: string }[] = [
   { role: 'staff', to: '/departures/D-4471?tab=manifest', text: 'Issue the updated manifest', ac: 'US10' },
   { role: 'guide', to: '/manifest?departure=D-4471', text: 'Jake: open the manifest on mobile, check no payment data, acknowledge', ac: 'US10-AC6' },
   { role: 'staff', to: '/departures/D-4471?tab=manifest', text: 'Issue another version (late change), then simulate an older-version ack', ac: 'US10-AC5' },
-  { role: 'ops', to: '/monitoring?departure=D-4471', text: 'Advance +15 min. Maya sees the unacknowledged warning', ac: 'US10-AC4' },
+  { role: 'ops', to: '/monitoring?departure=D-4471', text: 'Advance +2 hours (past the 8:30 departure time). Maya sees the unacknowledged warning', ac: 'US10-AC4' },
   { role: 'guide', to: '/manifest?departure=D-4471', text: 'Jake acknowledges the latest version. Maya sees it update', ac: 'US10-AC5' },
 ]
 
@@ -76,6 +76,7 @@ export function DemoPanel() {
                     <div className="grid grid-cols-2 gap-1.5">
                       <button type="button" className={ctl} onClick={() => { advance(120); toast('info', 'Clock advanced 120 seconds') }}>+120 seconds</button>
                       <button type="button" className={ctl} onClick={() => { advance(900); toast('info', 'Clock advanced 15 minutes') }}>+15 minutes</button>
+                      <button type="button" className={cx(ctl, 'col-span-2')} onClick={() => { advance(7200); toast('info', 'Clock advanced 2 hours') }}>+2 hours</button>
                       <button type="button" className={cx(ctl, 'col-span-2')} onClick={() => setClockRunning(!app.clock.running)}>
                         {app.clock.running ? <><Pause className="size-3.5" />Pause clock</> : <><Play className="size-3.5" />Run clock live (1×)</>}
                       </button>

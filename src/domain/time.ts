@@ -1,6 +1,5 @@
 /** Demo times are stored as ISO strings with Z and rendered in UTC so the fixtures read as BRAT local time. */
 export const REVIEW_DEADLINE_SECONDS = 120 // A2 — proposed, not stakeholder-confirmed
-export const MANIFEST_ACK_MINUTES = 15 // A3 — proposed, not stakeholder-confirmed
 
 export const ms = (iso: string) => Date.parse(iso)
 export const addSeconds = (iso: string, s: number) => new Date(ms(iso) + s * 1000).toISOString()

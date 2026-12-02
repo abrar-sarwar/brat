@@ -33,6 +33,47 @@ function validPayload(s: AppState, name: string, ref: string, over: Record<strin
 }
 
 describe('US1 — Identify Missing Participant Information (O1)', () => {
+  it('US1-AC1: a booking with incomplete participant information has the missing information identified', () => {
+    const s = createInitialState()
+    const gaps = (name: string) => rd(s, name).issues.map((i) => i.code)
+    expect(gaps('Luis Ortega')).toContain('waiver_missing')
+    expect(gaps('Jordan Doyle')).toContain('guardian_missing')
+    expect(gaps('Dev Raman')).toContain('emergency_conflict')
+    const blank = clone(s)
+    const p = blank.participants.find((x) => x.name === 'Casey Doyle')!
+    p.emergency_contact = null
+    p.date_of_birth = null
+    expect(computeParticipantReadiness(blank, p).issues.map((i) => i.code)).toEqual(expect.arrayContaining(['emergency_missing', 'dob_missing']))
+    expect(computeParticipantReadiness(blank, p).issues.every((i) => i.message.length > 0)).toBe(true)
+    // every gap in a booking is reachable from the departure readiness list
+    const dep = computeDepartureReadiness(s, A)
+    expect(dep.entries.filter((e) => e.issues.length > 0).length).toBeGreaterThanOrEqual(dep.notReady)
+  })
+
+  it('US1-AC2: a minor without valid guardian consent is identified as not ready', () => {
+    const s = createInitialState()
+    const r = rd(s, 'Jordan Doyle')
+    expect(r.isMinor).toBe(true)
+    expect(r.guardian.required).toBe(true)
+    expect(r.status).toBe('not_ready')
+    expect(r.issues.map((i) => i.code)).toContain('guardian_missing')
+  })
+
+  it('US1-AC3: when missing information is provided and the booking is reviewed again, readiness reflects it', () => {
+    let s = createInitialState()
+    s = correctParticipant(s, pid(s, 'Priya Raman'), { weight: null }).state
+    s.participants.find((p) => p.name === 'Priya Raman')!.weight = null
+    expect(rd(s, 'Priya Raman').issues.map((i) => i.code)).toContain('weight_missing')
+    expect(rd(s, 'Priya Raman').status).toBe('not_ready')
+    const fixed = correctParticipant(s, pid(s, 'Priya Raman'), { weight: 68 })
+    expect(fixed.result.ok).toBe(true)
+    expect(rd(fixed.state, 'Priya Raman').issues.map((i) => i.code)).not.toContain('weight_missing')
+    expect(rd(fixed.state, 'Priya Raman').status).toBe('ready')
+    const before = computeDepartureReadiness(s, A)
+    const after = computeDepartureReadiness(fixed.state, A)
+    expect(after.ready).toBe(before.ready + 1)
+  })
+
   it('US1-AC4: each unnamed place is listed as not ready and counted', () => {
     const s = createInitialState()
     const r = computeDepartureReadiness(s, A)
@@ -250,7 +291,7 @@ describe('US1 — Identify Missing Participant Information (O1)', () => {
   })
 })
 
-describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () => {
+describe('US13 — Show Payment Status at Check-in (O7, revised)', () => {
   const REFUND = 'BRAT-260230'
   const find = (s: AppState, id: string) => s.bookings.find((b) => b.booking_id === id)!
   const view = (s: AppState, id: string) => paymentView(find(s, id))
@@ -345,7 +386,7 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
     for (const stored of ['refund_pending', 'refunded', 'credited']) expect(deskHistoryLabel(stored).toLowerCase()).not.toContain('refund')
   })
 
-  it('US13-AC5: blank, missing or unreadable payment status is Payment Status Unknown with a confirm-with-organiser instruction', () => {
+  it('US13-AC6: blank, missing or unreadable payment status is Payment Status Unknown with a confirm-with-organiser instruction', () => {
     let s = createInitialState()
     expect(view(s, 'BRAT-260275').label).toBe('Payment Status Unknown')
     for (const raw of ['', '   ', 'garbled', 'PAID??', '\u0000', 'N/A#err', 'paid']) {
@@ -366,7 +407,7 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
     expect(find(s, 'BRAT-260101').payment_status).toBe('N/A#err') // stored value not silently rewritten
   })
 
-  it('US13-AC6: a saved correction keeps the earlier status, new status, who and when; several corrections accumulate', () => {
+  it('US13-AC5: a saved correction keeps the earlier status, new status, who and when; several corrections accumulate', () => {
     let s = createInitialState()
     const id = 'BRAT-260145' // stored deposit_recorded
     s = advanceClock(s, 60)
@@ -396,7 +437,7 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
     expect(find(createInitialState(), id).payment_status).toBe('deposit_recorded')
   })
 
-  it('US13-AC6: no history record for a refused, no-op or unauthorised correction (cancel never reaches the engine)', () => {
+  it('US13-AC5: no history record for a refused, no-op or unauthorised correction (cancel never reaches the engine)', () => {
     const s = createInitialState()
     expect(correctPaymentStatus(s, 'BRAT-260101', 'paid_in_full').result.ok).toBe(false) // no change
     expect(correctPaymentStatus(s, 'BRAT-260101', 'refund_pending' as never).result.ok).toBe(false) // not a desk status
@@ -410,7 +451,7 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
     expect(s.paymentCorrections).toHaveLength(0)
   })
 
-  it('US13-AC6: correcting a refund-pending booking keeps the hidden previous value without revealing it to the desk', () => {
+  it('US13-AC5: correcting a refund-pending booking keeps the hidden previous value without revealing it to the desk', () => {
     let s = createInitialState()
     // correcting to the value the desk already sees is refused identically to an ordinary paid booking
     const refused = correctPaymentStatus(s, 'BRAT-260230', 'paid_in_full')
@@ -421,7 +462,7 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
     expect(deskHistoryLabel(s.paymentCorrections[0].previous_status)).toBe('Paid in Full') // what a desk screen shows
   })
 
-  it('US13-AC6 / unknown: confirming an unknown status is a recorded correction', () => {
+  it('US13-AC5 / unknown: confirming an unknown status is a recorded correction', () => {
     let s = createInitialState()
     s = correctPaymentStatus(s, 'BRAT-260275', 'paid_in_full').state
     expect(view(s, 'BRAT-260275').label).toBe('Paid in Full')
@@ -446,24 +487,89 @@ describe('US13 — Show Payment Status at Check-in (O7 proposed, revised)', () =
 })
 
 describe('US10 — Maintain Accurate Participant Manifests (O3)', () => {
-  it('US10-AC4: a new version unacknowledged for 15 minutes notifies the Operations Manager and is shown as not acknowledged', () => {
+  it('US10-AC1: the guide manifest makes available participant information and outstanding requirements identifiable', () => {
+    const s = simulateLateChange(createInitialState(), A).state
+    const { entries, unnamed } = buildGuideEntries(s, A)
+    const by = (n: string) => entries.find((e) => e.name === n)!
+    expect(entries).toHaveLength(12)
+    expect(unnamed).toBe(2) // places without names are identifiable as a count
+    expect(by('Luis Ortega').waiver).toBe('Missing')
+    expect(by('Hana Kim').waiver).toBe('Pending review')
+    expect(by('Anika Raman').waiver).toBe('Status unreadable')
+    expect(by('Jordan Doyle').guardian_consent).toBe('Missing')
+    expect(by('Casey Doyle').emergency_contact).toMatch(/Pat Doyle/)
+    expect(by('Casey Doyle').medical_note).toMatch(/asthma/i)
+  })
+
+  it('US10-AC2: a change after issue is identifiable, and whether the guide received it is identifiable', () => {
     let s = createInitialState()
-    const issued = issueManifest(s, A, { allowEmpty: true })
-    s = issued.state
+    s = acknowledgeManifest(s, A, 1).state
+    expect(ackState(s.departures.find((d) => d.departure_id === A)!, s.clock.now)).toBe('acknowledged')
+    s = correctParticipant(s, pid(s, 'Dev Raman'), { emergency_contact: 'Arjun Raman, 404-555-0171' }).state
+    s = issueManifest(s, A).state
+    const snap = latestSnapshot(s, A)!
+    expect(snap.version).toBe(2)
+    expect(snap.changes.map((c) => `${c.kind}:${c.participant_name}`)).toContain('emergency:Dev Raman')
+    // the guide has not received the change until the new version is acknowledged
+    expect(ackState(s.departures.find((d) => d.departure_id === A)!, s.clock.now)).toBe('older_acknowledged')
+    s = acknowledgeManifest(s, A, 2).state
+    expect(ackState(s.departures.find((d) => d.departure_id === A)!, s.clock.now)).toBe('acknowledged')
+  })
+
+  it('US10-AC3: with no phone service, previously provided departure information remains accessible', () => {
+    let s = createInitialState()
+    s = syncDevice(s, A)
+    const held = JSON.stringify(s.deviceCache[A])
+    s = setConnectivity(s, 'offline').state
+    expect(JSON.stringify(s.deviceCache[A])).toBe(held)
+    expect(s.deviceCache[A].participants.length).toBe(12)
+    expect(s.deviceCache[A].participants.every((p) => p.name && 'emergency_contact' in p && 'waiver' in p)).toBe(true)
+    // changes made at base while offline do not alter what the phone holds
+    s = simulateLateChange(s, A).state
+    expect(syncDevice(s, A).deviceCache[A].version).toBe(1)
+  })
+
+  it('US10-AC4: a version not acknowledged before the departure leaves notifies the Operations Manager and is shown as not acknowledged', () => {
+    let s = createInitialState()
+    s = issueManifest(s, A, { allowEmpty: true }).state // v2; D-4471 leaves at 08:30, clock is 06:30
     const d = () => s.departures.find((x) => x.departure_id === A)!
     expect(d().manifest_version).toBe(2)
+    expect(d().start_at).toBe('2026-07-12T08:30:00.000Z')
     expect(ackState(d(), s.clock.now)).toBe('older_acknowledged')
-    s = advanceClock(s, 14 * 60 + 59)
+    // the superseded 15-minute rule no longer applies: nothing happens 15 minutes or even 2 hours later
+    s = advanceClock(s, 15 * 60)
+    expect(ackState(d(), s.clock.now)).toBe('older_acknowledged')
+    expect(s.notifications.some((n) => n.id === 'unack-D-4471-v2')).toBe(false)
+    s = advanceClock(s, 105 * 60 - 1) // 08:29:59
+    expect(s.clock.now).toBe('2026-07-12T08:29:59.000Z')
     expect(s.notifications.some((n) => n.id === 'unack-D-4471-v2')).toBe(false)
     expect(ackState(d(), s.clock.now)).toBe('older_acknowledged')
-    s = advanceClock(s, 1)
+    s = advanceClock(s, 1) // 08:30:00, the departure time
     expect(ackState(d(), s.clock.now)).toBe('not_acknowledged')
     const n = s.notifications.find((x) => x.id === 'unack-D-4471-v2')!
     expect(n.audience).toBe('ops')
-    expect(n.text).toMatch(/not been acknowledged/)
+    expect(n.text).toMatch(/not acknowledged .* before the scheduled departure/)
     // raised once only
     s = advanceClock(s, 600)
     expect(s.notifications.filter((x) => x.id === 'unack-D-4471-v2')).toHaveLength(1)
+  })
+
+  it('US10-AC4: an acknowledgement before the departure time means no notification and an acknowledged status', () => {
+    let s = createInitialState()
+    s = issueManifest(s, A, { allowEmpty: true }).state
+    s = acknowledgeManifest(s, A, 2).state
+    s = advanceClock(s, 3 * 3600)
+    const d = s.departures.find((x) => x.departure_id === A)!
+    expect(ackState(d, s.clock.now)).toBe('acknowledged')
+    expect(s.notifications.some((n) => n.id === 'unack-D-4471-v2')).toBe(false)
+  })
+
+  it('US10-AC4: a version issued after the scheduled departure time is already unacknowledged', () => {
+    let s = createInitialState()
+    s = advanceClock(s, 2 * 3600 + 5 * 60) // 08:35, after D-4471's 08:30 start (no departure event recorded)
+    s = issueManifest(s, A, { allowEmpty: true }).state
+    const d = s.departures.find((x) => x.departure_id === A)!
+    expect(ackState(d, s.clock.now)).toBe('not_acknowledged')
   })
 
   it('US10-AC5: an acknowledgement naming an older version leaves the latest unacknowledged (versions 1, 2, 3)', () => {
@@ -616,8 +722,8 @@ describe('cross-cutting', () => {
     const twice = structuredClone(s)
     settle(twice)
     expect(JSON.stringify(twice)).toBe(once)
-    s = advanceClock(s, 15 * 60)
-    expect(s.clock.now).toBe('2026-07-12T06:47:00.000Z')
+    s = advanceClock(s, 208 * 60) // to 10:00, D-4485's scheduled departure
+    expect(s.clock.now).toBe('2026-07-12T10:00:00.000Z')
     expect(s.notifications.some((n) => n.id === 'unack-D-4485-v3')).toBe(true)
   })
 
