@@ -66,6 +66,7 @@ All rules live in `src/domain/*` as pure functions `(state, args) => { state, re
 * [`forward-audit.md`](docs/milestone3/forward-audit.md): each acceptance criterion met / partly met / missing, with computed summary
 * [`backward-audit.md`](docs/milestone3/backward-audit.md): each UI element traced back; additions nobody asked for
 * [`prototype-traceability.md`](docs/milestone3/prototype-traceability.md): objective, requirement, model element, criterion, evidence
+* [`unrequested-additions.md`](docs/milestone3/unrequested-additions.md): what the tool added that nobody asked for (inside the stories, and outside them entirely), and what each assumes about BRAT
 * [`prompt-history.md`](docs/milestone3/prompt-history.md) · [`ai-use-statement.md`](docs/milestone3/ai-use-statement.md) (draft) · [`prototype-defense-script.md`](docs/milestone3/prototype-defense-script.md)
 * [`screenshot-index.md`](docs/milestone3/screenshot-index.md) and [`screenshots/`](docs/milestone3/screenshots/) (8 figures, 1440x1000 and 390x844)
 
